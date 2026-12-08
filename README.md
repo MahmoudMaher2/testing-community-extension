@@ -90,6 +90,8 @@ You stay signed in until one of these happens:
 - you change your account password;
 - the session is revoked from your [profile](https://istqb.top/profile), or by a site administrator.
 
+When you are signed out, the button disappears from LinkedIn posts.
+
 ## Use it
 
 ### From the button on a post
@@ -148,7 +150,7 @@ For a normal account, the site stores **only the link** of what you send, not th
 
 **No scraping.** The extension does not browse, crawl or collect posts on its own. It works on the LinkedIn page you have open, and sends a post's content only when you press the button.
 
-If you are not signed in, pressing the button opens `istqb.top/community/suggest` with the post's link. If your account photo is hosted by Google, the extension loads it from Google to show it in the popup.
+Sending needs a sign-in. While you are signed out, LinkedIn posts show no button and the popup hides the switch for it. They come back when you sign in. If your account photo is hosted by Google, the extension loads it from Google to show it in the popup.
 
 ## Troubleshooting
 

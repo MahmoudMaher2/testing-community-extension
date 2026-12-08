@@ -8,6 +8,7 @@
 const BUTTON_CLASS = 'tg-send';
 const TOAST_ID = 'tg-toast';
 const SHOW_BUTTON_KEY = 'showButton';
+const TOKEN_KEY = 'token';
 const NO_LINK_MESSAGE = 'مقدرناش نجيب رابط البوست ده. من ⋯ اختار Copy link to post وابعته من أيقونة الإضافة.';
 
 const TOAST_MARKS = { sent: '✓', exists: '✓', pending: '≈', similar: '≈', copied: '✕', error: '!', info: '!' };
@@ -15,24 +16,46 @@ const TOAST_MARKS = { sent: '✓', exists: '✓', pending: '≈', similar: '≈'
 let toastTimer = 0;
 let toldSignedOut = false;
 
-// Set from the popup. While it is off this script neither reads nor changes the page.
+// On only when the popup left the button on and a sign-in token is stored.
+// While that is false this script neither reads nor changes the page.
+let optionOn = true;
+let hasToken = false;
 let wanted = false;
 let observer = null;
 
 void init().catch(reportStart);
 
+function tokenPresent(value) {
+  return typeof value === 'string' && value !== '';
+}
+
+function buttonsWanted() {
+  return optionOn && hasToken;
+}
+
 async function init() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
-    if (changes[SHOW_BUTTON_KEY]) setShown(changes[SHOW_BUTTON_KEY].newValue !== false);
-    if (!Object.prototype.hasOwnProperty.call(changes, 'token')) return;
-    if (changes.token.newValue) {
-      toldSignedOut = false;
-      refreshBadges();
-    } else resetButtons();
+    const optionChanged = Object.prototype.hasOwnProperty.call(changes, SHOW_BUTTON_KEY);
+    const tokenChanged = Object.prototype.hasOwnProperty.call(changes, TOKEN_KEY);
+    if (!optionChanged && !tokenChanged) return;
+    if (optionChanged) optionOn = changes[SHOW_BUTTON_KEY]?.newValue !== false;
+    if (tokenChanged) {
+      hasToken = tokenPresent(changes[TOKEN_KEY]?.newValue);
+      if (hasToken) toldSignedOut = false;
+    }
+    const shown = buttonsWanted();
+    // A replacement token keeps the buttons and rechecks them. Losing either one hides them.
+    if (shown === wanted) {
+      if (shown && tokenChanged) refreshBadges();
+      return;
+    }
+    setShown(shown);
   });
-  const stored = await chrome.storage.local.get(SHOW_BUTTON_KEY);
-  setShown(stored[SHOW_BUTTON_KEY] !== false);
+  const stored = await chrome.storage.local.get([SHOW_BUTTON_KEY, TOKEN_KEY]);
+  optionOn = stored[SHOW_BUTTON_KEY] !== false;
+  hasToken = tokenPresent(stored[TOKEN_KEY]);
+  setShown(buttonsWanted());
 }
 
 function setShown(shown) {
@@ -48,7 +71,7 @@ function setShown(shown) {
 
 async function start() {
   const extractor = await import(chrome.runtime.getURL('extractor.js'));
-  // The popup may have switched it off while the module was loading.
+  // The option or the sign-in may have gone while the module was loading.
   if (!wanted || observer) return;
   const scan = debounce(() => {
     if (wanted) addButtons(extractor);
@@ -116,11 +139,11 @@ async function badgeButton(button, url) {
     }
     throw error;
   }
-  if (!response || response.signedIn === false) return;
-  if (response.signedOut) {
+  if (response?.signedOut) {
     noteSignedOut();
     return;
   }
+  if (!response || response.signedIn === false) return;
   applyBadge(button, response);
 }
 
@@ -141,12 +164,6 @@ async function sendPost(extractor, root, button) {
     }
     const { urn, url } = link;
     button.dataset.url = url;
-    const session = await chrome.runtime.sendMessage({ type: 'session' });
-    if (!session?.signedIn) {
-      if (session?.signedOut) noteSignedOut();
-      await openSuggest(url);
-      return;
-    }
     extractor.expandSeeMore(root);
     await nextFrames(2);
     const response = await chrome.runtime.sendMessage({ type: 'capture', post: { ...extractor.extractPost(root, urn), source_url: url } });
@@ -158,15 +175,11 @@ async function sendPost(extractor, root, button) {
   }
 }
 
-async function openSuggest(url) {
-  const opened = await chrome.runtime.sendMessage({ type: 'openSuggest', postUrl: url });
-  if (opened?.opened === false && opened.url) window.open(opened.url, '_blank', 'noopener');
-}
-
 function noteSignedOut() {
   if (toldSignedOut) return;
   toldSignedOut = true;
-  resetButtons();
+  hasToken = false;
+  setShown(false);
   showToast({ kind: 'error', message: 'signed out' });
 }
 
@@ -174,15 +187,6 @@ function applyBadge(button, response) {
   if (!button || !['on_site', 'pending', 'copied'].includes(response?.badge)) return;
   if (response.label) setLabel(button, response.label);
   button.dataset.state = response.badge;
-}
-
-function resetButtons() {
-  for (const button of document.querySelectorAll(`.${BUTTON_CLASS}`)) {
-    setLabel(button, 'Send to');
-    delete button.dataset.state;
-    delete button.dataset.checked;
-    button.disabled = false;
-  }
 }
 
 function showToast(toast) {
