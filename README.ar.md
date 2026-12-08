@@ -62,9 +62,21 @@
 
 ٢. دوس سهم الـ reload على كارت الإضافة في <bdi>chrome://extensions</bdi>، واعمل refresh لتابات لينكدإن المفتوحة.
 
-<img src="docs/images/popup-update.png" alt="شاشة التحديث" width="240">
+| فيه تحديث، وأنت مسجّل | فيه تحديث، من غير دخول |
+| :---: | :---: |
+| <img src="docs/images/popup-update-chip.png" alt="بعد الدخول وفيه شيب التحديث" width="240"> | <img src="docs/images/popup-update-chip-signed-out.png" alt="شاشة الدخول وفيها شيب التحديث" width="240"> |
 
-لو نسختك بقت قديمة لدرجة إنها مش هتشتغل، الأيقونة بيظهر عليها **!**، والنافذة مش بتعرض غير شاشة التحديث، وزرار لينكدإن بيبقى **Update**.
+| بعد ما تدوس على الشيب | التحديث إجباري |
+| :---: | :---: |
+| <img src="docs/images/popup-update.png" alt="شاشة التحديث فيها التنزيل والخطوات" width="240"> | <img src="docs/images/popup-update-required.png" alt="شاشة لازم تحدّث" width="240"> |
+
+زرار **نزّل النسخة** بيفتح التنزيل. ولينك **إيه الجديد؟** بيفتح [سجل التغييرات](CHANGELOG.md) على GitHub:
+
+<img src="docs/images/whats-new.png" alt="صفحة سجل التغييرات على GitHub" width="480">
+
+لو نسختك بقت قديمة لدرجة إنها مش هتشتغل، الأيقونة بيظهر عليها **!**، والنافذة مش بتعرض غير شاشة التحديث، وزرار لينكدإن بيبقى **Update**:
+
+<img src="docs/images/linkedin-update.png" alt="رسمة لحالات الأيقونة وزرار Update ورسالته" width="480">
 
 النسخ اللي قبل 1.1.0 مش هتقولك: حدّثها مرة بإيدك.
 

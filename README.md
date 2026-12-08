@@ -80,9 +80,21 @@ Unpacked extensions do not update by themselves, so from 1.1.0 the extension tel
 1. Download the new zip and unzip it over the same `test-genius-extension` folder.
 2. Press the reload arrow on the extension's card in `chrome://extensions`, then refresh open LinkedIn tabs.
 
-<img src="docs/images/popup-update.png" alt="The update screen in the popup" width="240">
+| New version, signed in | New version, signed out |
+| :---: | :---: |
+| <img src="docs/images/popup-update-chip.png" alt="Signed in, with the new update chip" width="240"> | <img src="docs/images/popup-update-chip-signed-out.png" alt="Sign-in form with the new update chip" width="240"> |
 
-If your version is too old to keep working, the icon shows **!**, the popup shows only the update screen, and the button on LinkedIn reads **Update**.
+| After pressing the chip | Update required |
+| :---: | :---: |
+| <img src="docs/images/popup-update.png" alt="The update screen with download and steps" width="240"> | <img src="docs/images/popup-update-required.png" alt="The screen that asks for an update before sending" width="240"> |
+
+**نزّل النسخة** (download the version) opens the download. **إيه الجديد؟** (what's new) opens the [changelog](CHANGELOG.md) on GitHub:
+
+<img src="docs/images/whats-new.png" alt="The changelog page on GitHub" width="480">
+
+If your version is too old to keep working, the icon shows **!**, the popup shows only the update screen, and the button on LinkedIn reads **Update**:
+
+<img src="docs/images/linkedin-update.png" alt="Drawing of the three toolbar icon states, with the Update button and its message" width="480">
 
 Versions before 1.1.0 cannot tell you: update them once by hand. You can also use **Watch → Custom → Releases** on this page.
 
