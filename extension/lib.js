@@ -28,6 +28,10 @@ export function uninstallUrl(apiBase, key) {
   return `${apiBase}/community/extension/uninstalled?k=${encodeURIComponent(key)}`;
 }
 
+export function supportPageUrl(siteOrigin) {
+  return `${siteOrigin}/support`;
+}
+
 export function communityPostHref(siteOrigin, postId) {
   const id = Number(postId);
   if (!Number.isInteger(id) || id <= 0) return null;
@@ -244,12 +248,11 @@ function acceptedCapture(body, siteOrigin) {
       'اترفض لأنه منسوخ');
     return { signedOut: false, toast: copied, badge: 'copied' };
   }
-  if (similar) return { signedOut: false, toast: lookalikeToast(similar, href, label), badge: 'pending' };
-  return {
-    signedOut: false,
-    toast: toast('sent', 'Sent to review', null, null, 'اتبعت للمراجعة'),
-    badge: 'pending',
-  };
+  const sent = similar
+    ? lookalikeToast(similar, href, label)
+    : toast('sent', 'Sent to review', null, null, 'اتبعت للمراجعة');
+  // Only a post that reached review asks for support: never a failure or a rejection.
+  return { signedOut: false, toast: { ...sent, support: supportPageUrl(siteOrigin) }, badge: 'pending' };
 }
 
 function lookalikeToast(similar, href, label) {

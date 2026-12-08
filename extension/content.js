@@ -227,6 +227,8 @@ function fillToast(node, toast) {
   const href = safeHref(toast.href);
   if (href) node.append(toastLink(href, toast.linkLabel));
   node.append(logo);
+  const support = safeHref(toast.support);
+  if (support) node.append(supportLink(support));
   node.dataset.kind = toast.kind || 'info';
 }
 
@@ -237,6 +239,12 @@ function toastLink(href, label) {
   link.rel = 'noopener noreferrer';
   link.dir = 'auto';
   link.textContent = label && label !== 'Open' ? label : 'افتح';
+  return link;
+}
+
+function supportLink(href) {
+  const link = toastLink(href, 'ادعم الموقع 💙');
+  link.className = 'tg-toast__support';
   return link;
 }
 

@@ -1,4 +1,4 @@
-import { DEFAULT_API_BASE, canProxyAvatar, singlePostUrl, siteOriginFromApiBase } from './lib.js';
+import { DEFAULT_API_BASE, canProxyAvatar, singlePostUrl, siteOriginFromApiBase, supportPageUrl } from './lib.js';
 import { CHIP_LABELS, SCREENS, loginProblem, outcomeFor, pageOptionVisible } from './screens.js';
 
 const $ = (selector) => document.querySelector(selector);
@@ -15,6 +15,7 @@ let signedIn = false;
 let admin = false;
 
 $('#profile-link').href = `${siteOriginFromApiBase(DEFAULT_API_BASE)}/profile`;
+$('#support-link').href = supportPageUrl(siteOriginFromApiBase(DEFAULT_API_BASE));
 
 togglePassword.addEventListener('click', () => {
   const reveal = passwordEl.type === 'password';

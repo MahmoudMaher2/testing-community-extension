@@ -130,3 +130,28 @@ describe('the button needs a sign-in', () => {
     expect(buttons()).toBe(0);
   });
 });
+
+describe('the support link on the message', () => {
+  const press = async (toast) => {
+    const page = runContentScript({ token: 'signed-in' }, 'text-post.html');
+    page.chrome.runtime.sendMessage.mockImplementation(async (message) => (message.type === 'capture' ? { toast } : null));
+    await settle();
+    document.querySelector('.tg-send').click();
+    await vi.waitFor(() => expect(document.getElementById('tg-toast')).not.toBeNull());
+    return document.getElementById('tg-toast');
+  };
+
+  it('comes after the logo and opens in a new tab', async () => {
+    const node = await press({ kind: 'sent', message: 'Sent to review', support: 'https://istqb.top/support' });
+    const link = node.lastElementChild;
+    expect(link.className).toBe('tg-toast__support');
+    expect(link.href).toBe('https://istqb.top/support');
+    expect(link.target).toBe('_blank');
+    expect(link.previousElementSibling.className).toBe('tg-toast__logo');
+  });
+
+  it('is absent when the answer does not ask for it', async () => {
+    const node = await press({ kind: 'error', message: 'Could not send this post.' });
+    expect(node.querySelector('.tg-toast__support')).toBeNull();
+  });
+});

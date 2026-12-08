@@ -35,6 +35,7 @@ The popup is in Arabic. The button on LinkedIn is in English.
 - Send a post by pasting its link into the popup.
 - You are told when a post is already there, still waiting, similar to another one, or a copy.
 - A switch hides the button; the extension then neither reads nor changes the LinkedIn page.
+- A link to support the site, in the popup and on the message after a post is sent. Giving is optional.
 - No build step: the code you read is the code that runs.
 
 ## Install
@@ -127,6 +128,10 @@ Copy the post's link (**⋯ → Copy link to post**), paste it in the popup and 
 Switch off **الزرار على لينكدإن**. You can still send by pasting a link.
 
 <img src="docs/images/popup-button-off.png" alt="Button switched off, showing where to copy a post link" width="240">
+
+### Support the site
+
+**ادعم الموقع** at the bottom of the popup opens [istqb.top/support](https://istqb.top/support) in a new tab. The same link follows the TG logo on the message after a post is sent for review. Giving is optional, and nothing in the extension depends on it.
 
 ## Privacy
 

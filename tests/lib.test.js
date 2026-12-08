@@ -275,3 +275,18 @@ describe('what a stored capture tells the sender', () => {
     expect(mapped.toast.href).toBeNull();
   });
 });
+
+describe('where a capture asks for support', () => {
+  const page = `${ORIGIN}/support`;
+
+  it.each([
+    [201, { status: 'pending' }, page],
+    [201, { status: 'pending', similar: { post_id: 7, percent: 72 } }, page],
+    [201, { status: 'rejected', similar: { post_id: 7 } }, undefined],
+    [409, { data: { state: 'post_exists', post_id: 7 } }, undefined],
+    [409, { data: { state: 'pending' } }, undefined],
+    [500, null, undefined],
+  ])('%s %j', (status, body, support) => {
+    expect(mapCaptureResponse(status, body, ORIGIN).toast.support).toBe(support);
+  });
+});

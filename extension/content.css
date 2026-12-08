@@ -92,3 +92,11 @@
   white-space: nowrap;
   color: #176f90;
 }
+
+/* After the logo, set apart from what happened to the post. */
+.tg-toast a.tg-toast__support {
+  flex: 0 0 auto;
+  max-width: none;
+  padding-inline-start: 11px;
+  border-inline-start: 1px solid #e3ebf1;
+}
