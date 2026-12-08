@@ -1,0 +1,28 @@
+Copyright (c) 2026 Mahmoud Maher (Test Genius). All rights reserved.
+
+The source code is published so that people can read it, check what the
+extension does, and install it.
+
+You may:
+  1. Download this extension and run it, unmodified or modified for your own
+     private use, to work with Test Genius (https://istqb.top).
+  2. Fork this repository on GitHub and change the code for the purpose of
+     proposing a pull request to it.
+
+You may not, without prior written permission from the copyright holder:
+  - copy, publish, redistribute, sublicense or sell this software or any part
+    of it, including through a browser extension store;
+  - use the "Test Genius" name or logo for any other product or service.
+
+By submitting a contribution you confirm that you wrote it or have the right to
+submit it, and you grant the copyright holder a perpetual, worldwide,
+royalty-free, irrevocable right to use, modify, distribute and relicense it as
+part of this project.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED. IN NO EVENT SHALL THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY ARISING FROM THE SOFTWARE OR ITS USE.
+
+Third-party material: the Cairo font files in extension/fonts/ are licensed
+under the SIL Open Font License 1.1 (see extension/fonts/LICENSE.txt). The
+terms above do not apply to them.

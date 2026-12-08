@@ -1,0 +1,267 @@
+/**
+ * Chrome loads content scripts as classic scripts and ignores "type": "module" on them,
+ * so a static import here is a SyntaxError and nothing runs. The extractor module is loaded
+ * with import() from the extension origin instead; LinkedIn's page CSP does not apply to it.
+ * The service worker owns the API. This file only reads the post the user is already looking at.
+ */
+
+const BUTTON_CLASS = 'tg-send';
+const TOAST_ID = 'tg-toast';
+const SHOW_BUTTON_KEY = 'showButton';
+const NO_LINK_MESSAGE = 'مقدرناش نجيب رابط البوست ده. من ⋯ اختار Copy link to post وابعته من أيقونة الإضافة.';
+
+const TOAST_MARKS = { sent: '✓', exists: '✓', pending: '≈', similar: '≈', copied: '✕', error: '!', info: '!' };
+
+let toastTimer = 0;
+let toldSignedOut = false;
+
+// Set from the popup. While it is off this script neither reads nor changes the page.
+let wanted = false;
+let observer = null;
+
+void init().catch(reportStart);
+
+async function init() {
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area !== 'local') return;
+    if (changes[SHOW_BUTTON_KEY]) setShown(changes[SHOW_BUTTON_KEY].newValue !== false);
+    if (!Object.prototype.hasOwnProperty.call(changes, 'token')) return;
+    if (changes.token.newValue) {
+      toldSignedOut = false;
+      refreshBadges();
+    } else resetButtons();
+  });
+  const stored = await chrome.storage.local.get(SHOW_BUTTON_KEY);
+  setShown(stored[SHOW_BUTTON_KEY] !== false);
+}
+
+function setShown(shown) {
+  wanted = shown;
+  if (shown) {
+    void start().catch(reportStart);
+    return;
+  }
+  observer?.disconnect();
+  observer = null;
+  for (const button of document.querySelectorAll(`.${BUTTON_CLASS}`)) button.remove();
+}
+
+async function start() {
+  const extractor = await import(chrome.runtime.getURL('extractor.js'));
+  // The popup may have switched it off while the module was loading.
+  if (!wanted || observer) return;
+  const scan = debounce(() => {
+    if (wanted) addButtons(extractor);
+  }, 200);
+  addButtons(extractor);
+  observer = new MutationObserver(scan);
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+function reportStart(error) {
+  console.error('Test Genius could not start on this page:', error instanceof Error ? error.name : 'Error');
+}
+
+function addButtons(extractor) {
+  for (const root of extractor.findPostRoots(document)) addButton(extractor, root);
+}
+
+function addButton(extractor, root) {
+  const bar = extractor.findActionBar(root);
+  if (!bar || bar.querySelector(`.${BUTTON_CLASS}`)) return;
+  // Empty on the current feed, whose cards carry no post id: it is read when the user clicks.
+  const url = extractor.postUrl(extractor.getActivityUrn(root)) || '';
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = BUTTON_CLASS;
+  const mark = document.createElement('img');
+  mark.className = 'tg-send__mark';
+  mark.src = chrome.runtime.getURL('icons/mark32.png');
+  mark.alt = 'Test Genius';
+  const label = document.createElement('span');
+  label.className = 'tg-send__label';
+  button.append(label, mark);
+  setLabel(button, 'Send to');
+  button.dataset.url = url;
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    void sendPost(extractor, root, button).catch((error) => {
+      console.error('Test Genius could not send this post:', error instanceof Error ? error.name : 'Error');
+    });
+  });
+  const after = extractor.findInsertionPoint(bar);
+  if (after) after.after(button);
+  else bar.append(button);
+  void badgeButton(button, url);
+}
+
+function setLabel(button, text) {
+  const label = button.querySelector('.tg-send__label');
+  button.title = `${text} Test Genius`;
+  if (label) label.textContent = text;
+  else button.textContent = text;
+}
+
+async function badgeButton(button, url) {
+  if (!url || button.dataset.checked) return;
+  button.dataset.checked = '1';
+  let response;
+  try {
+    response = await chrome.runtime.sendMessage({ type: 'check', url });
+  } catch (error) {
+    if (error instanceof Error) {
+      console.error('Test Genius could not check a post:', error.name);
+      return;
+    }
+    throw error;
+  }
+  if (!response || response.signedIn === false) return;
+  if (response.signedOut) {
+    noteSignedOut();
+    return;
+  }
+  applyBadge(button, response);
+}
+
+function refreshBadges() {
+  for (const button of document.querySelectorAll(`.${BUTTON_CLASS}`)) {
+    delete button.dataset.checked;
+    void badgeButton(button, button.dataset.url);
+  }
+}
+
+async function sendPost(extractor, root, button) {
+  button.disabled = true;
+  try {
+    const link = await extractor.readPostLink(root);
+    if (!link) {
+      showToast({ kind: 'error', message: NO_LINK_MESSAGE });
+      return;
+    }
+    const { urn, url } = link;
+    button.dataset.url = url;
+    const session = await chrome.runtime.sendMessage({ type: 'session' });
+    if (!session?.signedIn) {
+      if (session?.signedOut) noteSignedOut();
+      await openSuggest(url);
+      return;
+    }
+    extractor.expandSeeMore(root);
+    await nextFrames(2);
+    const response = await chrome.runtime.sendMessage({ type: 'capture', post: { ...extractor.extractPost(root, urn), source_url: url } });
+    if (response?.signedOut) noteSignedOut();
+    else applyBadge(button, response);
+    showToast(response?.toast);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function openSuggest(url) {
+  const opened = await chrome.runtime.sendMessage({ type: 'openSuggest', postUrl: url });
+  if (opened?.opened === false && opened.url) window.open(opened.url, '_blank', 'noopener');
+}
+
+function noteSignedOut() {
+  if (toldSignedOut) return;
+  toldSignedOut = true;
+  resetButtons();
+  showToast({ kind: 'error', message: 'signed out' });
+}
+
+function applyBadge(button, response) {
+  if (!button || !['on_site', 'pending', 'copied'].includes(response?.badge)) return;
+  if (response.label) setLabel(button, response.label);
+  button.dataset.state = response.badge;
+}
+
+function resetButtons() {
+  for (const button of document.querySelectorAll(`.${BUTTON_CLASS}`)) {
+    setLabel(button, 'Send to');
+    delete button.dataset.state;
+    delete button.dataset.checked;
+    button.disabled = false;
+  }
+}
+
+function showToast(toast) {
+  if (!toast || typeof toast.message !== 'string' || !toast.message) return;
+  const node = toastNode();
+  fillToast(node, toast);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => node.remove(), 7000);
+}
+
+function toastNode() {
+  const existing = document.getElementById(TOAST_ID);
+  if (existing) return existing;
+  const node = document.createElement('div');
+  node.id = TOAST_ID;
+  node.className = 'tg-toast';
+  node.setAttribute('role', 'status');
+  node.dir = 'rtl';
+  document.documentElement.append(node);
+  return node;
+}
+
+/** A white card: what happened as a coloured mark, one Arabic sentence, a link when there is a post to see. */
+function fillToast(node, toast) {
+  const mark = document.createElement('span');
+  mark.className = 'tg-toast__mark';
+  mark.setAttribute('aria-hidden', 'true');
+  mark.textContent = TOAST_MARKS[toast.kind] || '!';
+  const text = document.createElement('span');
+  text.className = 'tg-toast__text';
+  text.dir = 'auto';
+  text.textContent = toast.detail || toast.message;
+  const logo = document.createElement('img');
+  logo.className = 'tg-toast__logo';
+  logo.src = chrome.runtime.getURL('icons/mark32.png');
+  logo.alt = 'Test Genius';
+  node.replaceChildren(mark, text);
+  const href = safeHref(toast.href);
+  if (href) node.append(toastLink(href, toast.linkLabel));
+  node.append(logo);
+  node.dataset.kind = toast.kind || 'info';
+}
+
+function toastLink(href, label) {
+  const link = document.createElement('a');
+  link.href = href;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.dir = 'auto';
+  link.textContent = label && label !== 'Open' ? label : 'افتح';
+  return link;
+}
+
+function safeHref(value) {
+  if (typeof value !== 'string' || !value) return '';
+  try {
+    const url = new URL(value);
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href;
+  } catch (error) {
+    if (error instanceof TypeError) return '';
+    throw error;
+  }
+  return '';
+}
+
+function nextFrames(count) {
+  return new Promise((resolve) => {
+    const step = (left) => {
+      if (left === 0) resolve();
+      else requestAnimationFrame(() => step(left - 1));
+    };
+    step(count);
+  });
+}
+
+function debounce(fn, wait) {
+  let timer = 0;
+  return () => {
+    clearTimeout(timer);
+    timer = setTimeout(fn, wait);
+  };
+}

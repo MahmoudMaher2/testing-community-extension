@@ -1,0 +1,371 @@
+/* Test Genius popup: one flat colour per state, two huge words, the post preview, a white sheet. */
+
+/* Cairo is under the SIL Open Font License (fonts/LICENSE.txt), so it can ship inside the extension. */
+@font-face { font-family: Cairo; font-weight: 400; src: url('fonts/Cairo-Regular.ttf'); }
+@font-face { font-family: Cairo; font-weight: 700; src: url('fonts/Cairo-Bold.ttf'); }
+@font-face { font-family: Cairo; font-weight: 900; src: url('fonts/Cairo-Black.ttf'); }
+
+:root {
+  color-scheme: light;
+  --navy: #0f2947;
+  --cyan: #46c6e6;
+  --muted: #5c7289;
+  --field: #eef3f7;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+
+html, body { width: 320px; }
+
+body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 560px;
+  font: 14px/1.55 Cairo, "Segoe UI", system-ui, sans-serif;
+  color: #ffffff;
+  background: var(--navy);
+}
+
+body[data-tone="sky"] { background: var(--cyan); color: var(--navy); }
+body[data-tone="amber"] { background: #f6b24d; color: var(--navy); }
+body[data-tone="teal"] { background: #1d8fb8; }
+body[data-tone="orange"] { background: #c4501f; }
+body[data-tone="red"] { background: #a52a2a; }
+body[data-tone="slate"] { background: #44566b; }
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.giant {
+  position: absolute;
+  top: 30px;
+  left: -110px;
+  width: 380px;
+  opacity: 0.14;
+}
+
+body[data-tone="sky"] .giant { opacity: 0.28; }
+body[data-tone="amber"] .giant { opacity: 0.22; }
+
+header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  direction: ltr;
+  min-height: 50px;
+  padding: 14px 20px 0;
+}
+
+.brand { font-weight: 900; font-size: 15px; }
+
+.who { display: flex; }
+
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  color: var(--navy);
+  font-weight: 900;
+}
+
+body[data-tone="sky"] span.avatar,
+body[data-tone="amber"] span.avatar { background: var(--navy); color: #ffffff; }
+
+h1 {
+  position: relative;
+  padding: 10px 20px 0;
+  font-size: 48px;
+  line-height: 1.22;
+  font-weight: 900;
+}
+
+h1.long { font-size: 38px; line-height: 1.35; }
+h1 span { display: block; }
+
+.preview {
+  position: relative;
+  margin: 12px 20px 0;
+  padding: 11px 12px 9px;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(8, 22, 40, 0.28);
+}
+
+.ghost { display: flex; align-items: center; gap: 10px; }
+.ghost i { width: 30px; height: 30px; border-radius: 50%; background: #e2e8ee; }
+.ghost div { flex: 1; }
+.ghost u { display: block; height: 7px; margin: 5px 0; border-radius: 4px; background: #e2e8ee; }
+.ghost u + u { width: 60%; }
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  min-height: 36px;
+  margin-top: 9px;
+  padding-top: 8px;
+  border-top: 1px solid #e8edf2;
+}
+
+.actions > svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: #8b9aab;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Where LinkedIn keeps the link: the post's ⋯ and the row to pick in its menu. */
+.guide { position: relative; margin: 12px 20px 16px; }
+
+.guide-post { padding: 11px 12px; border-radius: 14px; background: #ffffff; }
+
+.ghost b {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cyan);
+  color: var(--navy);
+  font-size: 18px;
+  line-height: 1;
+}
+
+/* The menu hangs under the ⋯, which sits at the left end in this right-to-left page. */
+.guide-menu {
+  width: 205px;
+  margin-top: -4px;
+  margin-inline-start: auto;
+  position: relative;
+  padding: 9px 8px;
+  border-radius: 4px 14px 14px 14px;
+  background: #ffffff;
+  box-shadow: 0 12px 24px rgba(8, 22, 40, 0.45);
+}
+
+.guide-menu u { display: block; width: 62%; height: 7px; margin: 3px 8px; border-radius: 4px; background: #e2e8ee; }
+
+.guide-menu span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #def4fb;
+  color: var(--navy);
+  font: 700 13px/1.4 "Segoe UI", system-ui, sans-serif;
+}
+
+.guide-menu svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
+.guide figcaption { margin-top: 10px; font-size: 13px; }
+
+/* The same looks as the real button on LinkedIn (content.css). */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 4px 2px 11px;
+  border: 1.5px solid #193759;
+  border-radius: 999px;
+  background: #193759;
+  color: #ffffff;
+  font: 600 12px/1.6 "Segoe UI", system-ui, sans-serif;
+}
+
+.chip img { width: 18px; height: 18px; padding: 1px; border-radius: 50%; background: #eef3f7; }
+.chip[data-chip="busy"] { opacity: 0.55; }
+.chip[data-chip="wait"] { background: #ffffff; color: #b4491b; border-color: #eba987; }
+.chip[data-chip="on"] { background: #ffffff; color: #176f90; border-color: #8fcbe0; }
+.chip[data-chip="bad"] { background: #ffffff; color: #a52a2a; border-color: #e2a0a0; }
+
+.sheet {
+  position: relative;
+  margin-top: auto;
+  padding: 16px 20px;
+  border-radius: 22px 22px 0 0;
+  background: #ffffff;
+  color: var(--navy);
+}
+
+/* The preview must never touch the sheet. */
+.preview + .sheet { margin-top: auto; }
+.preview { margin-bottom: 16px; }
+
+input:not([type="checkbox"]) {
+  width: 100%;
+  padding: 10px 14px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--field);
+  color: var(--navy);
+  font: inherit;
+}
+
+input::placeholder { color: var(--muted); }
+input:placeholder-shown { direction: rtl; }
+input:focus { outline: none; border-color: var(--cyan); }
+:is(button, a, input[type="checkbox"]):focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+
+#login-form { display: grid; gap: 9px; }
+
+.password-row { position: relative; }
+.password-row input { padding-inline-end: 44px; }
+
+#toggle-password {
+  position: absolute;
+  inset-inline-end: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+#toggle-password[aria-pressed="true"] { color: var(--navy); background: #e3f6fc; }
+
+#toggle-password svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.primary {
+  display: block;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #ffffff;
+  font: 700 15px/1.6 Cairo, "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+#result-open:not([hidden]) + #again {
+  margin-top: 8px;
+  background: var(--field);
+  color: var(--navy);
+}
+
+button:disabled { opacity: 0.6; cursor: progress; }
+
+.problem {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: #ffecec;
+  color: #8f1d1d;
+  font-size: 13px;
+}
+
+#login-form .problem { margin-top: 0; }
+
+.small { margin-top: 8px; color: var(--muted); font-size: 12px; }
+.small a { color: #176f90; font-weight: 700; }
+
+.paste {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--field);
+}
+
+.paste input:not([type="checkbox"]) { flex: 1; min-width: 0; padding: 6px 8px; }
+
+.paste button {
+  padding: 7px 18px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--navy);
+  color: #ffffff;
+  font: 700 14px/1.6 Cairo, "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.result-text { margin-bottom: 12px; font-size: 15px; }
+
+.loader { height: 8px; margin: 6px 0; overflow: hidden; border-radius: 5px; background: var(--field); }
+.loader i { display: block; width: 45%; height: 100%; background: var(--cyan); animation: travel 1.1s ease-in-out infinite alternate; }
+@keyframes travel { from { transform: translateX(0); } to { transform: translateX(-122%); } }
+@media (prefers-reduced-motion: reduce) { .loader i { animation: none; width: 100%; } }
+
+.rules { display: grid; gap: 10px; margin-bottom: 14px; font-size: 13.5px; }
+.rules > div { display: flex; gap: 10px; }
+.rules > div::before { content: ""; flex: 0 0 auto; width: 9px; height: 9px; margin-top: 7px; border-radius: 50%; background: var(--cyan); }
+
+.option { margin-top: 12px; }
+.option label { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+.option strong { display: block; font-size: 14px; }
+.option small { display: block; color: var(--muted); font-size: 12px; line-height: 1.4; }
+
+.option input {
+  appearance: none;
+  position: relative;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 24px;
+  border-radius: 20px;
+  background: #b9c6d2;
+  cursor: pointer;
+}
+
+.option input::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: right 0.15s;
+}
+
+.option input:checked { background: var(--cyan); }
+.option input:checked::after { right: 21px; }
+
+.links { display: grid; margin: 12px 0 -8px; }
+
+.links button {
+  padding: 8px 0;
+  border: 0;
+  border-top: 1px solid #e8edf2;
+  background: none;
+  color: var(--muted);
+  font: 400 13px/1.6 Cairo, "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  cursor: pointer;
+}
+
+.links button:hover { color: var(--navy); }
+.links #sign-out { color: #a52a2a; font-weight: 700; }

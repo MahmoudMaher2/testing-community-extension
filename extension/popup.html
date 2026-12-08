@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Test Genius</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body data-tone="navy" data-screen="login">
+  <!-- Clips the oversized logo. Chrome sizes the popup to anything that sticks out, even off-screen. -->
+  <div class="backdrop" aria-hidden="true"><img id="giant" class="giant" src="assets/mark-white.png" alt=""></div>
+
+  <header>
+    <span class="brand" dir="ltr">Test Genius</span>
+    <span id="who" class="who" hidden>
+      <img id="user-avatar" class="avatar" alt="" hidden referrerpolicy="no-referrer">
+      <span id="user-initial" class="avatar" aria-hidden="true"></span>
+    </span>
+  </header>
+
+  <h1 id="headline"></h1>
+
+  <!-- A small picture of a LinkedIn post, showing the button as it looks right now. -->
+  <div id="preview" class="preview" aria-hidden="true" hidden>
+    <div class="ghost"><i></i><div><u></u><u></u></div></div>
+    <div class="actions" dir="ltr">
+      <svg viewBox="0 0 24 24"><path d="M7 11v9H4v-9h3Zm0 0 4-8c2 0 2.5 1.500 2 3.500L12.500 9H19a2 2 0 0 1 2 2.300l-1.200 7A2 2 0 0 1 17.800 20H7"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-5 4v-4H4Z"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3m6 11H7l3 3"/></svg>
+      <svg viewBox="0 0 24 24"><path d="M21 3 10 14m11-11-7 18-4-7-7-4Z"/></svg>
+      <span id="chip" class="chip"><span id="chip-label"></span><img src="icons/mark32.png" alt=""></span>
+    </div>
+  </div>
+
+  <!-- With the button off, the link comes from LinkedIn's own menu: show where. -->
+  <figure id="guide" class="guide" hidden>
+    <div class="guide-post" aria-hidden="true">
+      <div class="ghost"><i></i><div><u></u><u></u></div><b>⋯</b></div>
+    </div>
+    <div class="guide-menu" dir="ltr" aria-hidden="true">
+      <u></u>
+      <span>
+        <svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1"/><path d="M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></svg>
+        Copy link to post
+      </span>
+      <u></u>
+    </div>
+    <figcaption>من <bdi>⋯</bdi> فوق البوست انسخ اللينك، وضيفه هنا تحت.</figcaption>
+  </figure>
+
+  <main class="sheet">
+    <form id="login-form" hidden>
+      <input id="email" name="email" type="email" autocomplete="username" required placeholder="الإيميل" aria-label="الإيميل">
+      <div class="password-row">
+        <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="الباسورد" aria-label="الباسورد">
+        <button type="button" id="toggle-password" aria-pressed="false" aria-label="اظهر الباسورد">
+          <svg class="eye-open" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          <svg class="eye-off" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M3 3l18 18"/><path d="M10.6 10.6A3 3 0 0 0 12 15a3 3 0 0 0 2.4-4.4"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-4.1 4.8"/><path d="M6.1 6.1C3.6 7.8 2 12 2 12s3.5 6 10 6c1.5 0 2.8-.3 4-.8"/></svg>
+        </button>
+      </div>
+      <p id="login-error" class="problem" role="alert" hidden></p>
+      <button type="submit" class="primary">دخول</button>
+      <p class="small">الباسورد مش بيتسجل. نسيته؟ <a id="profile-link" href="https://istqb.top/profile" target="_blank" rel="noopener noreferrer">غيّره من البروفايل</a>.</p>
+    </form>
+
+    <section id="home" hidden>
+      <form id="send-form" class="paste" novalidate>
+        <input id="post-link" type="url" dir="ltr" placeholder="الصق لينك البوست" aria-label="لينك البوست">
+        <button type="submit">ابعت</button>
+      </form>
+      <p id="link-error" class="problem" role="alert" hidden></p>
+    </section>
+
+    <section id="result" hidden>
+      <p id="result-text" class="result-text" role="status"></p>
+      <div id="loader" class="loader" hidden><i></i></div>
+      <a id="result-open" class="primary" target="_blank" rel="noopener noreferrer" hidden></a>
+      <button type="button" id="again" class="primary">ابعت بوست تاني</button>
+    </section>
+
+    <section id="rules" hidden>
+      <div class="rules" role="list">
+        <div role="listitem">البوست الجديد بيروح للمراجعة، ومش بينزل على الموقع غير بعد الموافقة.</div>
+        <div role="listitem">نفس البوست مش بيتبعت مرتين. لو موجود أو مستني هنقولك.</div>
+        <div role="listitem">المنسوخ ممكن يترفض تلقائياً، واللي شبه بوست تاني الأدمن بيقرر فيه.</div>
+      </div>
+      <button type="button" id="rules-close" class="primary">تمام</button>
+    </section>
+
+    <!-- Stays reachable signed in or out: it decides whether the LinkedIn page is touched at all. -->
+    <div id="page-option" class="option">
+      <label for="show-button">
+        <span>
+          <strong>الزرار على لينكدإن</strong>
+          <small id="option-note"></small>
+        </span>
+        <input id="show-button" type="checkbox" role="switch" checked>
+      </label>
+    </div>
+
+    <p id="admin-note" class="small" hidden>أدمن: الزرار بيبعت النص والصور. اللينك اللي تلزقه بيتبعت لينك بس.</p>
+
+    <nav id="links" class="links" hidden>
+      <button type="button" id="rules-open">قواعد الإرسال</button>
+      <button type="button" id="sign-out">تسجيل خروج</button>
+    </nav>
+  </main>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
