@@ -21,9 +21,22 @@ import {
   suggestPageUrl,
   uninstallUrl,
   badgeLabel,
+  readReleaseInfo,
+  updateStatus,
+  updateToast,
 } from './lib.js';
 
 const CHECK_CONCURRENCY = 2;
+
+// Asked once a day. Sooner after a failure, and much sooner while blocked so a fix on the server is felt.
+const UPDATE_EVERY = 24 * 60 * 60 * 1000;
+const UPDATE_RETRY = 60 * 60 * 1000;
+const UPDATE_WHILE_BLOCKED = 5 * 60 * 1000;
+const UPDATE_BADGES = {
+  available: { text: '↑', background: '#f6b24d', color: '#0f2947' },
+  required: { text: '!', background: '#c4501f', color: '#ffffff' },
+};
+let updateRequest = null;
 
 const checkCache = new Map();
 const checkWaiters = new Map();
@@ -43,10 +56,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 chrome.runtime.onInstalled.addListener(() => {
   void applyUninstallHook();
+  void refreshUpdate({ force: true });
 });
 
 chrome.runtime.onStartup.addListener(() => {
   void applyUninstallHook();
+  void refreshUpdate({ force: true });
 });
 
 void applyUninstallHook();
@@ -67,6 +82,8 @@ async function onExtensionMessage(message) {
       return capturePost(message.post);
     case 'openSuggest':
       return openSuggest(message.postUrl);
+    case 'update':
+      return updateAnswer();
     default:
       return { ok: false, error: 'Unknown request.' };
   }
@@ -122,6 +139,62 @@ async function signOut() {
   return { ok: true, signedIn: false };
 }
 
+async function updateAnswer() {
+  const status = await refreshUpdate();
+  return status.state === 'required' ? { ...status, toast: updateToast(status) } : status;
+}
+
+/**
+ * The only update check there is: no alarm and no extra permission. Everything that wakes the worker
+ * calls this, and the stored time keeps it to one request a day.
+ */
+function refreshUpdate({ force = false } = {}) {
+  updateRequest ??= runUpdateCheck(force).finally(() => {
+    updateRequest = null;
+  });
+  return updateRequest;
+}
+
+async function runUpdateCheck(force) {
+  const stored = await chrome.storage.local.get(['release', 'releaseNextCheck']);
+  let release = stored.release || null;
+  if (force || !(Date.now() < stored.releaseNextCheck)) {
+    const response = await apiFetch('/extension/version', { method: 'GET', timeout: 8000 });
+    const answer = readReleaseInfo(response.status, response.body);
+    // No answer keeps what was known: it neither blocks anyone nor unblocks them.
+    release = answer || release;
+    const blocked = updateStatus(release, installedVersion()).state === 'required';
+    let wait = answer ? UPDATE_EVERY : UPDATE_RETRY;
+    if (blocked) wait = UPDATE_WHILE_BLOCKED;
+    await chrome.storage.local.set({ release, releaseNextCheck: Date.now() + wait });
+  }
+  const status = updateStatus(release, installedVersion());
+  await showUpdate(status);
+  return status;
+}
+
+/** From what is stored, so sending never waits for the version request. */
+async function knownUpdate() {
+  const { release } = await chrome.storage.local.get('release');
+  return updateStatus(release, installedVersion());
+}
+
+async function showUpdate(status) {
+  const badge = UPDATE_BADGES[status.state];
+  await chrome.action.setBadgeText({ text: badge?.text || '' });
+  if (badge) {
+    await chrome.action.setBadgeBackgroundColor({ color: badge.background });
+    await chrome.action.setBadgeTextColor({ color: badge.color });
+  }
+  // Content scripts read this. It names the blocked version, so installing a newer one lifts the block by itself.
+  if (status.state === 'required') await chrome.storage.local.set({ updateRequiredFor: status.current });
+  else await chrome.storage.local.remove('updateRequiredFor');
+}
+
+function installedVersion() {
+  return chrome.runtime.getManifest().version;
+}
+
 async function currentSession() {
   const session = await readSession();
   if (!session) return { ok: true, signedIn: false };
@@ -141,6 +214,8 @@ async function currentSession() {
 async function checkPost(url) {
   const session = await readSession();
   if (!session) return { ok: true, signedIn: false };
+  void refreshUpdate();
+  if ((await knownUpdate()).state === 'required') return { ok: true, signedIn: true };
   if (!linkedInPostUrl(url)) {
     return { ok: false, signedIn: true, error: 'This does not look like a LinkedIn post.' };
   }
@@ -150,6 +225,10 @@ async function checkPost(url) {
 async function capturePost(post) {
   const session = await readSession();
   if (!session) return { ok: true, signedIn: false };
+  const update = await knownUpdate();
+  if (update.state === 'required') {
+    return { ok: false, signedIn: true, updateRequired: true, toast: updateToast(update) };
+  }
   const body = buildCaptureBody(post);
   if (!linkedInPostUrl(body.source_url)) return rejectedCapture('This does not look like a LinkedIn post.');
   const response = await apiFetch('/community/extension/captures', {
@@ -360,7 +439,7 @@ async function applyUninstallHook() {
   await chrome.runtime.setUninstallURL(uninstallUrl(await readApiBase(), session.uninstallKey));
 }
 
-async function apiFetch(path, { method, token, body }) {
+async function apiFetch(path, { method, token, body, timeout = 20000 }) {
   const headers = { Accept: 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -372,7 +451,7 @@ async function apiFetch(path, { method, token, body }) {
       body: body === undefined ? undefined : JSON.stringify(body),
       credentials: 'omit',
       cache: 'no-store',
-      signal: AbortSignal.timeout(20000),
+      signal: AbortSignal.timeout(timeout),
     });
   } catch (error) {
     if (error instanceof DOMException || error instanceof TypeError) return { status: 0, body: null };

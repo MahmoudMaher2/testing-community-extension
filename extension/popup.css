@@ -387,3 +387,34 @@ button:disabled { opacity: 0.6; cursor: progress; }
 .support strong { display: block; font-size: 14px; }
 .support small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.4; }
 .support b { color: #176f90; font-size: 18px; }
+
+.header-end { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+.update-chip {
+  padding: 3px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: #f6b24d;
+  color: var(--navy);
+  font: 700 12px/1.6 Cairo, "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  box-shadow: 0 4px 10px rgba(8, 22, 40, 0.25);
+  cursor: pointer;
+}
+
+.steps { margin: 0 18px 12px 0; font-size: 13px; }
+
+#update-later {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--field);
+  color: var(--navy);
+  font: 700 15px/1.6 Cairo, "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+
+#update-notes { display: block; margin-top: 8px; color: #176f90; font-size: 12px; font-weight: 700; text-align: center; }
