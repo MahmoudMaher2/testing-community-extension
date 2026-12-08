@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mapCaptureResponse, networkToast } from '../extension/lib.js';
-import { SCREENS, loginProblem, outcomeFor } from '../extension/screens.js';
+import { SCREENS, loginProblem, outcomeFor, pageOptionVisible } from '../extension/screens.js';
 
 const ORIGIN = 'https://istqb.top';
 const answer = (status, body) => outcomeFor({ toast: mapCaptureResponse(status, body, ORIGIN).toast });
@@ -37,5 +37,19 @@ describe('the popup screen for a pasted link', () => {
     expect(loginProblem('Invalid email or password.')).toBe('الإيميل أو الباسورد غلط.');
     expect(loginProblem('signed out')).toBe('خرجت من الحساب. ادخل تاني.');
     expect(loginProblem('')).toBe('');
+  });
+});
+
+describe('the LinkedIn button toggle', () => {
+  it.each([
+    [false, 'login', false],
+    [false, 'badpass', false],
+    [false, 'home', false],
+    [true, 'home', true],
+    [true, 'off', true],
+    [true, 'rules', false],
+    [true, 'sent', false],
+  ])('visible when signedIn is %s on %s → %s', (signedIn, key, visible) => {
+    expect(pageOptionVisible(signedIn, key)).toBe(visible);
   });
 });

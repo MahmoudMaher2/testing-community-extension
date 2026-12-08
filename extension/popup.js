@@ -1,5 +1,5 @@
 import { DEFAULT_API_BASE, canProxyAvatar, singlePostUrl, siteOriginFromApiBase } from './lib.js';
-import { CHIP_LABELS, SCREENS, loginProblem, outcomeFor } from './screens.js';
+import { CHIP_LABELS, SCREENS, loginProblem, outcomeFor, pageOptionVisible } from './screens.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -81,7 +81,7 @@ function show(key, { chip = SCREENS[key].chip } = {}) {
   $('#home').hidden = !home;
   $('#result').hidden = !result;
   $('#rules').hidden = key !== 'rules';
-  $('#page-option').hidden = result || key === 'rules';
+  $('#page-option').hidden = !pageOptionVisible(signedIn, key);
   $('#links').hidden = !home;
   // The note is about what the button sends, so it has nothing to say while the button is off.
   $('#admin-note').hidden = !(key === 'home' && admin);

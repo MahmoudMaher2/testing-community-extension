@@ -2,6 +2,11 @@
 
 All notable changes to this extension are listed here.
 
+## [Unreleased]
+
+- Sending needs a sign-in. Signed out, LinkedIn posts show no button and the popup hides its switch; signing out or a revoked session removes the buttons at once, and signing in brings them back.
+- Removed: a signed-out press no longer opens the suggest page on the site.
+
 ## [1.0.0] - 2026-12-08
 
 First public release.

@@ -20,6 +20,16 @@ export const SCREENS = {
 
 export const CHIP_LABELS = { new: 'Send to', busy: 'Send to', wait: 'Pending on', on: 'On', bad: 'Rejected by' };
 
+/**
+ * The LinkedIn toggle row.
+ * Hidden while signed out. Signed in, it stays on the form and home screens, so a result or the rules still hide it.
+ * Login and bad-password are signed-out screens, so the sign-in check is what hides them.
+ */
+export function pageOptionVisible(signedIn, key) {
+  if (signedIn !== true) return false;
+  return key === 'login' || key === 'badpass' || key === 'home' || key === 'off';
+}
+
 /** The screen, sentence and link for the answer to a pasted link. */
 export function outcomeFor(response) {
   const toast = response?.toast || null;
