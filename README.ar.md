@@ -70,7 +70,7 @@
 | :---: | :---: |
 | <img src="docs/images/popup-update.png" alt="شاشة التحديث فيها التنزيل والخطوات" width="240"> | <img src="docs/images/popup-update-required.png" alt="شاشة لازم تحدّث" width="240"> |
 
-زرار **نزّل النسخة** بيفتح التنزيل. ولينك **إيه الجديد؟** بيفتح [سجل التغييرات](CHANGELOG.md) على GitHub:
+زرار **نزّل النسخة** بيفتح صفحة آخر release على GitHub، ومنها تنزّل ملف الـ zip. ولينك **إيه الجديد؟** بيفتح [سجل التغييرات](CHANGELOG.md) على GitHub:
 
 <img src="docs/images/whats-new.png" alt="صفحة سجل التغييرات على GitHub" width="480">
 

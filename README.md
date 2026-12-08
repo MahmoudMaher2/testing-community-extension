@@ -88,7 +88,7 @@ Unpacked extensions do not update by themselves, so from 1.1.0 the extension tel
 | :---: | :---: |
 | <img src="docs/images/popup-update.png" alt="The update screen with download and steps" width="240"> | <img src="docs/images/popup-update-required.png" alt="The screen that asks for an update before sending" width="240"> |
 
-**نزّل النسخة** (download the version) opens the download. **إيه الجديد؟** (what's new) opens the [changelog](CHANGELOG.md) on GitHub:
+**نزّل النسخة** (download the version) opens the latest release page on GitHub, where you download the zip. **إيه الجديد؟** (what's new) opens the [changelog](CHANGELOG.md) on GitHub:
 
 <img src="docs/images/whats-new.png" alt="The changelog page on GitHub" width="480">
 
