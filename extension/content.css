@@ -39,7 +39,8 @@
 .tg-send[data-state] { background: #ffffff; }
 .tg-send[data-state] .tg-send__mark { background: #eef3f7; }
 .tg-send[data-state="on_site"] { color: #176f90; border-color: #8fcbe0; }
-.tg-send[data-state="pending"] { color: #b4491b; border-color: #eba987; }
+.tg-send[data-state="pending"],
+.tg-send[data-state="update"] { color: #b4491b; border-color: #eba987; }
 .tg-send[data-state="copied"] { color: #a52a2a; border-color: #e2a0a0; }
 .tg-send[data-state]:hover { background: #f5f8fa; }
 
@@ -78,7 +79,8 @@
 
 .tg-toast[data-kind="exists"] .tg-toast__mark { background: #e3f4fa; color: #176f90; }
 .tg-toast[data-kind="pending"] .tg-toast__mark,
-.tg-toast[data-kind="similar"] .tg-toast__mark { background: #fcebe2; color: #b4491b; }
+.tg-toast[data-kind="similar"] .tg-toast__mark,
+.tg-toast[data-kind="update"] .tg-toast__mark { background: #fcebe2; color: #b4491b; }
 .tg-toast[data-kind="copied"] .tg-toast__mark,
 .tg-toast[data-kind="error"] .tg-toast__mark,
 .tg-toast[data-kind="info"] .tg-toast__mark { background: #fbe7e7; color: #a52a2a; }
@@ -91,4 +93,12 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   color: #176f90;
+}
+
+/* After the logo, set apart from what happened to the post. */
+.tg-toast a.tg-toast__support {
+  flex: 0 0 auto;
+  max-width: none;
+  padding-inline-start: 11px;
+  border-inline-start: 1px solid #e3ebf1;
 }

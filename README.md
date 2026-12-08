@@ -35,6 +35,8 @@ The popup is in Arabic. The button on LinkedIn is in English.
 - Send a post by pasting its link into the popup.
 - You are told when a post is already there, still waiting, similar to another one, or a copy.
 - A switch hides the button; the extension then neither reads nor changes the LinkedIn page.
+- A link to support the site, in the popup and on the message after a post is sent. Giving is optional.
+- Tells you when a newer version is out, and how to install it.
 - No build step: the code you read is the code that runs.
 
 ## Install
@@ -73,7 +75,28 @@ The extension now appears in the list.
 
 ### Update to a new version
 
-Download the new zip, replace the contents of your `test-genius-extension` folder, then press the reload arrow on the extension's card in `chrome://extensions`. Unpacked extensions do not update by themselves. To be told about new versions, use **Watch → Custom → Releases** on this page.
+Unpacked extensions do not update by themselves, so from 1.1.0 the extension tells you. It asks istqb.top at most once a day, and when there is a newer version the toolbar icon shows **↑** and the popup shows **فيه تحديث جديد** (new update).
+
+1. Download the new zip and unzip it over the same `test-genius-extension` folder.
+2. Press the reload arrow on the extension's card in `chrome://extensions`, then refresh open LinkedIn tabs.
+
+| New version, signed in | New version, signed out |
+| :---: | :---: |
+| <img src="docs/images/popup-update-chip.png" alt="Signed in, with the new update chip" width="240"> | <img src="docs/images/popup-update-chip-signed-out.png" alt="Sign-in form with the new update chip" width="240"> |
+
+| After pressing the chip | Update required |
+| :---: | :---: |
+| <img src="docs/images/popup-update.png" alt="The update screen with download and steps" width="240"> | <img src="docs/images/popup-update-required.png" alt="The screen that asks for an update before sending" width="240"> |
+
+**نزّل النسخة** (download the version) downloads the new zip at once. If that file is not published yet, it opens the releases page on GitHub instead. **إيه الجديد؟** (what's new) opens the [changelog](CHANGELOG.md) on GitHub:
+
+<img src="docs/images/whats-new.png" alt="The changelog page on GitHub" width="480">
+
+If your version is too old to keep working, the icon shows **!**, the popup shows only the update screen, and the button on LinkedIn reads **Update**:
+
+<img src="docs/images/linkedin-update.png" alt="Drawing of the three toolbar icon states, with the Update button and its message" width="480">
+
+Versions before 1.1.0 cannot tell you: update them once by hand. You can also use **Watch → Custom → Releases** on this page.
 
 ## Sign in
 
@@ -128,6 +151,10 @@ Switch off **الزرار على لينكدإن**. You can still send by pasting
 
 <img src="docs/images/popup-button-off.png" alt="Button switched off, showing where to copy a post link" width="240">
 
+### Support the site
+
+**ادعم الموقع** at the bottom of the popup opens [istqb.top/support](https://istqb.top/support) in a new tab. The same link follows the TG logo on the message after a post is sent for review. Giving is optional, and nothing in the extension depends on it.
+
 ## Privacy
 
 The extension talks to `istqb.top`. It has the `storage` permission and access to `www.linkedin.com` and `istqb.top`, and nothing else is asked for.
@@ -141,6 +168,7 @@ The extension talks to `istqb.top`. It has the `storage` permission and access t
 | You paste a link in the popup | The link only |
 | A page shows a post whose link is already in its markup, while you are signed in and the button is on | That link, to ask whether it is already on the site |
 | You remove the extension | A random key that revokes its token |
+| At most once a day, to look for a new version | A request with no account or token; the server sees what any web request shows, such as your IP address |
 
 For a normal account, the site stores **only the link** of what you send, not the text, author or images. For accounts allowed to publish community posts (editors and admins), the button also stores that content for review.
 

@@ -16,6 +16,8 @@ export const SCREENS = {
   info: { words: ['خد', 'بالك.'], tone: 'teal', chip: 'on' },
   error: { words: ['ما', 'وصلش.'], tone: 'slate', chip: 'new', again: 'حاول تاني', text: 'البوست ما اتبعتش. جرّب تاني.' },
   rules: { words: ['قواعد الإرسال', 'الثلاثة.'], long: true, tone: 'navy', chip: null },
+  update: { words: ['فيه', 'جديد.'], tone: 'teal', chip: null },
+  blocked: { words: ['لازم', 'تحدّث.'], tone: 'orange', chip: null },
 };
 
 export const CHIP_LABELS = { new: 'Send to', busy: 'Send to', wait: 'Pending on', on: 'On', bad: 'Rejected by' };
@@ -45,6 +47,12 @@ function sentenceFor(key, toast) {
   if (key !== 'similar') return SCREENS[key].text;
   if (!toast.percent) return `${toast.detail}.`;
   return `اتبعت، بس ${toast.percent}% منه شبه بوست موجود.`;
+}
+
+/** The sentence above the update steps. */
+export function updateNote({ state, current, latest }) {
+  if (state === 'required') return `النسخة ${current} ما بقتش مدعومة. حدّث عشان تقدر تبعت.`;
+  return `عندك ${current} والجديدة ${latest}.`;
 }
 
 /** A sign-in failure in the user's words. */

@@ -12,9 +12,12 @@
 
   <header>
     <span class="brand" dir="ltr">Test Genius</span>
-    <span id="who" class="who" hidden>
-      <img id="user-avatar" class="avatar" alt="" hidden referrerpolicy="no-referrer">
-      <span id="user-initial" class="avatar" aria-hidden="true"></span>
+    <span class="header-end">
+      <button type="button" id="update-chip" class="update-chip" dir="rtl" hidden>فيه تحديث جديد ↓</button>
+      <span id="who" class="who" hidden>
+        <img id="user-avatar" class="avatar" alt="" hidden referrerpolicy="no-referrer">
+        <span id="user-initial" class="avatar" aria-hidden="true"></span>
+      </span>
     </span>
   </header>
 
@@ -87,6 +90,18 @@
       <button type="button" id="rules-close" class="primary">تمام</button>
     </section>
 
+    <!-- The extension is installed by hand, so it can only tell the user how to replace it. -->
+    <section id="update" hidden>
+      <p id="update-note" class="result-text" role="status"></p>
+      <ol class="steps">
+        <li>فك الضغط فوق نفس فولدر<br><bdi>test-genius-extension</bdi></li>
+        <li>دوس Reload في <bdi>chrome://extensions</bdi></li>
+      </ol>
+      <a id="update-get" class="primary" target="_blank" rel="noopener noreferrer"></a>
+      <button type="button" id="update-later">بعدين</button>
+      <a id="update-notes" target="_blank" rel="noopener noreferrer">إيه الجديد؟</a>
+    </section>
+
     <!-- Signed in only, and not on a result or the rules. It decides whether LinkedIn is touched. -->
     <div id="page-option" class="option" hidden>
       <label for="show-button">
@@ -104,6 +119,15 @@
       <button type="button" id="rules-open">قواعد الإرسال</button>
       <button type="button" id="sign-out">تسجيل خروج</button>
     </nav>
+
+    <!-- On every screen. Giving is optional: it only opens the site's Support us page. -->
+    <a id="support-link" class="support" href="https://istqb.top/support" target="_blank" rel="noopener noreferrer">
+      <span>
+        <strong>ادعم الموقع 💙</strong>
+        <small>مجاني ومن غير إعلانات، ودعمك اختياري</small>
+      </span>
+      <b aria-hidden="true">←</b>
+    </a>
   </main>
 
   <script type="module" src="popup.js"></script>

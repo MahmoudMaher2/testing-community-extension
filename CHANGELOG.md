@@ -2,6 +2,12 @@
 
 All notable changes to this extension are listed here.
 
+## [1.1.0] - 2026-12-08
+
+- A **ادعم الموقع** (support the site) card at the bottom of every popup screen. It opens the site's Support us page in a new tab.
+- The same link on the LinkedIn message after a post is sent for review, including when it is similar to another one.
+- Update notice: the extension asks istqb.top at most once a day. A newer version puts **↑** on the toolbar icon and a chip in the popup that leads to the download and the steps. A version below the supported minimum is asked to update before it can send. No new permissions.
+
 ## [1.0.1] - 2026-12-08
 
 - Sending needs a sign-in. Signed out, LinkedIn posts show no button and the popup hides its switch; signing out or a revoked session removes the buttons at once, and signing in brings them back.

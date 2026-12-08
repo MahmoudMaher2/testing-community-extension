@@ -9,9 +9,10 @@ const BUTTON_CLASS = 'tg-send';
 const TOAST_ID = 'tg-toast';
 const SHOW_BUTTON_KEY = 'showButton';
 const TOKEN_KEY = 'token';
+const BLOCK_KEY = 'updateRequiredFor';
 const NO_LINK_MESSAGE = 'مقدرناش نجيب رابط البوست ده. من ⋯ اختار Copy link to post وابعته من أيقونة الإضافة.';
 
-const TOAST_MARKS = { sent: '✓', exists: '✓', pending: '≈', similar: '≈', copied: '✕', error: '!', info: '!' };
+const TOAST_MARKS = { sent: '✓', exists: '✓', pending: '≈', similar: '≈', copied: '✕', error: '!', info: '!', update: '↑' };
 
 let toastTimer = 0;
 let toldSignedOut = false;
@@ -20,6 +21,7 @@ let toldSignedOut = false;
 // While that is false this script neither reads nor changes the page.
 let optionOn = true;
 let hasToken = false;
+let blocked = false;
 let wanted = false;
 let observer = null;
 
@@ -36,6 +38,7 @@ function buttonsWanted() {
 async function init() {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area !== 'local') return;
+    if (Object.prototype.hasOwnProperty.call(changes, BLOCK_KEY)) setBlocked(changes[BLOCK_KEY]?.newValue);
     const optionChanged = Object.prototype.hasOwnProperty.call(changes, SHOW_BUTTON_KEY);
     const tokenChanged = Object.prototype.hasOwnProperty.call(changes, TOKEN_KEY);
     if (!optionChanged && !tokenChanged) return;
@@ -52,7 +55,8 @@ async function init() {
     }
     setShown(shown);
   });
-  const stored = await chrome.storage.local.get([SHOW_BUTTON_KEY, TOKEN_KEY]);
+  const stored = await chrome.storage.local.get([SHOW_BUTTON_KEY, TOKEN_KEY, BLOCK_KEY]);
+  setBlocked(stored[BLOCK_KEY]);
   optionOn = stored[SHOW_BUTTON_KEY] !== false;
   hasToken = tokenPresent(stored[TOKEN_KEY]);
   setShown(buttonsWanted());
@@ -73,12 +77,35 @@ async function start() {
   const extractor = await import(chrome.runtime.getURL('extractor.js'));
   // The option or the sign-in may have gone while the module was loading.
   if (!wanted || observer) return;
+  // A visit to LinkedIn is one of the moments the daily update check can happen.
+  void chrome.runtime.sendMessage({ type: 'update' })?.catch(reportStart);
   const scan = debounce(() => {
     if (wanted) addButtons(extractor);
   }, 200);
   addButtons(extractor);
   observer = new MutationObserver(scan);
   observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+/** Too old to send: every button says so until a newer version is loaded. */
+function setBlocked(version) {
+  const next = typeof version === 'string' && version === chrome.runtime.getManifest().version;
+  if (next === blocked) return;
+  blocked = next;
+  for (const button of document.querySelectorAll(`.${BUTTON_CLASS}`)) {
+    if (blocked) markBlocked(button);
+    else {
+      delete button.dataset.state;
+      delete button.dataset.checked;
+      setLabel(button, 'Send to');
+      void badgeButton(button, button.dataset.url);
+    }
+  }
+}
+
+function markBlocked(button) {
+  setLabel(button, 'Update');
+  button.dataset.state = 'update';
 }
 
 function reportStart(error) {
@@ -116,7 +143,8 @@ function addButton(extractor, root) {
   const after = extractor.findInsertionPoint(bar);
   if (after) after.after(button);
   else bar.append(button);
-  void badgeButton(button, url);
+  if (blocked) markBlocked(button);
+  else void badgeButton(button, url);
 }
 
 function setLabel(button, text) {
@@ -157,6 +185,12 @@ function refreshBadges() {
 async function sendPost(extractor, root, button) {
   button.disabled = true;
   try {
+    // Say why before touching the post: reading its link can open menus and use the clipboard.
+    if (blocked) {
+      const answer = await chrome.runtime.sendMessage({ type: 'update' });
+      showToast(answer?.toast);
+      return;
+    }
     const link = await extractor.readPostLink(root);
     if (!link) {
       showToast({ kind: 'error', message: NO_LINK_MESSAGE });
@@ -227,6 +261,8 @@ function fillToast(node, toast) {
   const href = safeHref(toast.href);
   if (href) node.append(toastLink(href, toast.linkLabel));
   node.append(logo);
+  const support = safeHref(toast.support);
+  if (support) node.append(supportLink(support));
   node.dataset.kind = toast.kind || 'info';
 }
 
@@ -237,6 +273,12 @@ function toastLink(href, label) {
   link.rel = 'noopener noreferrer';
   link.dir = 'auto';
   link.textContent = label && label !== 'Open' ? label : 'افتح';
+  return link;
+}
+
+function supportLink(href) {
+  const link = toastLink(href, 'ادعم الموقع 💙');
+  link.className = 'tg-toast__support';
   return link;
 }
 

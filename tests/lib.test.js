@@ -18,6 +18,9 @@ import {
   siteOriginFromApiBase,
   suggestPageUrl,
   uninstallUrl,
+  compareVersions,
+  readReleaseInfo,
+  updateStatus,
 } from '../extension/lib.js';
 
 const ORIGIN = 'https://istqb.top';
@@ -273,5 +276,52 @@ describe('what a stored capture tells the sender', () => {
   it('links nowhere when the lookalike is not published', () => {
     const mapped = mapCaptureResponse(201, { status: 'pending', similar: { flag: 'similar', percent: 72, post_id: null } }, ORIGIN);
     expect(mapped.toast.href).toBeNull();
+  });
+});
+
+describe('where a capture asks for support', () => {
+  const page = `${ORIGIN}/support`;
+
+  it.each([
+    [201, { status: 'pending' }, page],
+    [201, { status: 'pending', similar: { post_id: 7, percent: 72 } }, page],
+    [201, { status: 'rejected', similar: { post_id: 7 } }, undefined],
+    [409, { data: { state: 'post_exists', post_id: 7 } }, undefined],
+    [409, { data: { state: 'pending' } }, undefined],
+    [500, null, undefined],
+  ])('%s %j', (status, body, support) => {
+    expect(mapCaptureResponse(status, body, ORIGIN).toast.support).toBe(support);
+  });
+});
+
+describe('which update the installed version needs', () => {
+  const release = (latest, min_supported = '1.0.0') =>
+    readReleaseInfo(200, { latest, min_supported, download_url: 'https://example.test/get' });
+
+  it('compares release numbers as numbers', () => {
+    expect(compareVersions('1.9.0', '1.10.0')).toBeLessThan(0);
+    expect(compareVersions('1.1', '1.1.0')).toBe(0);
+    expect(compareVersions('2.0.0', '1.99.99')).toBeGreaterThan(0);
+  });
+
+  it.each([
+    ['1.1.0', release('1.1.0'), 'none'],
+    ['1.2.0', release('1.1.0'), 'none'],
+    ['1.1.0', release('1.2.0'), 'available'],
+    ['1.1.0', release('1.3.0', '1.2.0'), 'required'],
+    ['1.1.0', release('1.2.0', '9.0.0'), 'available'],
+    ['1.1.0', release('1.2.0', 'soon'), 'available'],
+    ['1.1.0', null, 'none'],
+  ])('%s with %j is %s', (current, info, state) => {
+    expect(updateStatus(info, current).state).toBe(state);
+  });
+
+  it.each([
+    [500, { latest: '1.2.0', download_url: 'https://example.test/get' }],
+    [200, { latest: 'v2', download_url: 'https://example.test/get' }],
+    [200, { latest: '1.2.0', download_url: 'javascript:alert(1)' }],
+    [200, null],
+  ])('trusts nothing from %s %j', (status, body) => {
+    expect(readReleaseInfo(status, body)).toBeNull();
   });
 });

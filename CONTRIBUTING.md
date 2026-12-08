@@ -59,6 +59,7 @@ sh scripts/package.sh
 ```
 
 3. Create a GitHub Release `vX.Y.Z` and attach the zip from `dist/`.
+4. After the release is published, set `EXTENSION_LATEST_VERSION=X.Y.Z` in the site's server configuration. Installed copies learn about the release from `GET /api/extension/version`. Raise `EXTENSION_MIN_SUPPORTED_VERSION` only when older versions can no longer work.
 
 ## Security problems
 
