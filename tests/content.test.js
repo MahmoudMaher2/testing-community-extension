@@ -43,7 +43,7 @@ function runContentScript(stored, fixture = 'feed-card.html') {
   globalThis.MutationObserver = RecordingMutationObserver;
   const listeners = [];
   const chrome = {
-    runtime: { getURL: (path) => path, sendMessage: vi.fn(async () => null) },
+    runtime: { getURL: (path) => path, getManifest: () => ({ version: '1.1.0' }), sendMessage: vi.fn(async () => null) },
     storage: { local: { get: async () => stored }, onChanged: { addListener: (fn) => listeners.push(fn) } },
   };
   const loadExtractor = vi.fn(async () => extractor);
@@ -55,6 +55,7 @@ function runContentScript(stored, fixture = 'feed-card.html') {
     chrome,
     toggle: (newValue) => emit({ showButton: { newValue } }),
     setToken: (newValue) => emit({ token: { oldValue: stored.token, newValue } }),
+    setBlock: (newValue) => emit({ updateRequiredFor: { newValue } }),
   };
 }
 
@@ -153,5 +154,39 @@ describe('the support link on the message', () => {
   it('is absent when the answer does not ask for it', async () => {
     const node = await press({ kind: 'error', message: 'Could not send this post.' });
     expect(node.querySelector('.tg-toast__support')).toBeNull();
+  });
+});
+
+describe('a version too old to send', () => {
+  const label = () => document.querySelector('.tg-send__label').textContent;
+
+  it('says why without reading or sending the post', async () => {
+    const page = runContentScript({ token: 'signed-in', updateRequiredFor: '1.1.0' }, 'text-post.html');
+    const toast = { kind: 'update', message: 'Update the extension', href: 'https://example.test/get' };
+    page.chrome.runtime.sendMessage.mockImplementation(async () => ({ state: 'required', toast }));
+    await settle();
+    expect(label()).toBe('Update');
+
+    document.querySelector('.tg-send').click();
+    await vi.waitFor(() => expect(document.getElementById('tg-toast')).not.toBeNull());
+    expect(document.querySelector('#tg-toast a').href).toBe('https://example.test/get');
+    const types = page.chrome.runtime.sendMessage.mock.calls.map(([message]) => message.type);
+    expect(types).not.toContain('capture');
+    expect(types).not.toContain('check');
+  });
+
+  it('ignores a block left over from the previous version', async () => {
+    runContentScript({ token: 'signed-in', updateRequiredFor: '1.0.0' });
+    await settle();
+    expect(label()).toBe('Send to');
+  });
+
+  it('follows the block arriving and being lifted', async () => {
+    const page = runContentScript({ token: 'signed-in' });
+    await settle();
+    page.setBlock('1.1.0');
+    expect(label()).toBe('Update');
+    page.setBlock(undefined);
+    expect(label()).toBe('Send to');
   });
 });

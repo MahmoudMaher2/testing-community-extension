@@ -28,6 +28,55 @@ export function uninstallUrl(apiBase, key) {
   return `${apiBase}/community/extension/uninstalled?k=${encodeURIComponent(key)}`;
 }
 
+/** [1, 2, 3] for "1.2.3", or null for anything that is not a release number. */
+function versionParts(value) {
+  if (typeof value !== 'string' || !/^\d{1,5}(\.\d{1,5}){0,3}$/.test(value)) return null;
+  return value.split('.').map(Number);
+}
+
+/** Negative when a is older than b, zero when they are the same release. */
+export function compareVersions(a, b) {
+  const left = versionParts(a) || [];
+  const right = versionParts(b) || [];
+  for (let index = 0; index < 4; index += 1) {
+    const difference = (left[index] || 0) - (right[index] || 0);
+    if (difference !== 0) return difference;
+  }
+  return 0;
+}
+
+/** The server's answer to "which release is current", or null when it cannot be trusted. */
+export function readReleaseInfo(status, body) {
+  if (status !== 200 || !versionParts(body?.latest)) return null;
+  const downloadUrl = avatarLink(body.download_url);
+  if (!downloadUrl) return null;
+  return {
+    latest: body.latest,
+    minSupported: versionParts(body.min_supported) ? body.min_supported : '',
+    downloadUrl,
+    notesUrl: avatarLink(body.notes_url),
+  };
+}
+
+/**
+ * none, available, or required for the installed version.
+ * A minimum above the latest release is a server mistake that would block everyone, so it blocks nobody.
+ */
+export function updateStatus(release, current) {
+  const none = { state: 'none', current };
+  if (!release || compareVersions(current, release.latest) >= 0) return none;
+  const { latest, minSupported, downloadUrl, notesUrl } = release;
+  const required = minSupported !== ''
+    && compareVersions(current, minSupported) < 0
+    && compareVersions(minSupported, latest) <= 0;
+  return { state: required ? 'required' : 'available', current, latest, downloadUrl, notesUrl };
+}
+
+export function updateToast(status) {
+  return toast('update', 'Update the extension to keep sending.', status.downloadUrl, 'نزّل التحديث',
+    'حدّث إضافة Test Genius عشان تقدر تبعت');
+}
+
 export function supportPageUrl(siteOrigin) {
   return `${siteOrigin}/support`;
 }

@@ -1,5 +1,5 @@
 import { DEFAULT_API_BASE, canProxyAvatar, singlePostUrl, siteOriginFromApiBase, supportPageUrl } from './lib.js';
-import { CHIP_LABELS, SCREENS, loginProblem, outcomeFor, pageOptionVisible } from './screens.js';
+import { CHIP_LABELS, SCREENS, loginProblem, outcomeFor, pageOptionVisible, updateNote } from './screens.js';
 
 const $ = (selector) => document.querySelector(selector);
 
@@ -13,6 +13,9 @@ const initialEl = $('#user-initial');
 
 let signedIn = false;
 let admin = false;
+let update = { state: 'none' };
+let beforeUpdate = 'login';
+let drawn = false;
 
 $('#profile-link').href = `${siteOriginFromApiBase(DEFAULT_API_BASE)}/profile`;
 $('#support-link').href = supportPageUrl(siteOriginFromApiBase(DEFAULT_API_BASE));
@@ -45,6 +48,11 @@ showButtonEl.addEventListener('change', () => {
 $('#again').addEventListener('click', () => showHome());
 $('#rules-open').addEventListener('click', () => show('rules'));
 $('#rules-close').addEventListener('click', () => showHome());
+$('#update-chip').addEventListener('click', () => {
+  beforeUpdate = document.body.dataset.screen;
+  show('update');
+});
+$('#update-later').addEventListener('click', () => show(beforeUpdate));
 $('#sign-out').addEventListener('click', () => {
   void signOut();
 });
@@ -52,6 +60,8 @@ $('#sign-out').addEventListener('click', () => {
 void start();
 
 async function start() {
+  // Not awaited: the popup must not wait for the version request.
+  void checkUpdate();
   const stored = await chrome.storage.local.get('showButton');
   showButtonEl.checked = stored.showButton !== false;
   const session = await chrome.runtime.sendMessage({ type: 'session' });
@@ -59,13 +69,33 @@ async function start() {
   else showSignedOut(session?.signedOut ? session.error || 'signed out' : '');
 }
 
+async function checkUpdate() {
+  const answer = await chrome.runtime.sendMessage({ type: 'update' });
+  if (!answer?.state || answer.state === 'none') return;
+  update = answer;
+  $('#update-note').textContent = updateNote(update);
+  $('#update-get').href = update.downloadUrl;
+  $('#update-get').textContent = `نزّل النسخة ${update.latest}`;
+  $('#update-later').hidden = update.state === 'required';
+  $('#update-notes').hidden = !update.notesUrl;
+  if (update.notesUrl) $('#update-notes').href = update.notesUrl;
+  // Redraws the current screen: it gains the chip, or gives way to the blocked screen.
+  // Before the session is known there is nothing to redraw, and drawing the login form would flash it.
+  if (drawn || update.state === 'required') show(document.body.dataset.screen);
+}
+
 /** One screen at a time: the colour, the two words, the preview and the part of the sheet that goes with it. */
-function show(key, { chip = SCREENS[key].chip } = {}) {
+function show(requested) {
+  // Too old to send: every way in leads to the same screen.
+  const key = update.state === 'required' ? 'blocked' : requested;
   const screen = SCREENS[key];
+  const { chip } = screen;
+  const updating = key === 'update' || key === 'blocked';
   const form = key === 'login' || key === 'badpass';
   const home = key === 'home' || key === 'off';
-  const result = !form && !home && key !== 'rules';
+  const result = !form && !home && !updating && key !== 'rules';
 
+  drawn = true;
   document.body.dataset.screen = key;
   document.body.dataset.tone = screen.tone;
   const light = screen.tone === 'sky';
@@ -82,6 +112,8 @@ function show(key, { chip = SCREENS[key].chip } = {}) {
   $('#home').hidden = !home;
   $('#result').hidden = !result;
   $('#rules').hidden = key !== 'rules';
+  $('#update').hidden = !updating;
+  $('#update-chip').hidden = !(update.state === 'available' && !updating);
   $('#page-option').hidden = !pageOptionVisible(signedIn, key);
   $('#links').hidden = !home;
   // The note is about what the button sends, so it has nothing to say while the button is off.
@@ -185,6 +217,10 @@ async function sendLink() {
   } catch (error) {
     if (!(error instanceof Error)) throw error;
     response = null;
+  }
+  if (response?.updateRequired) {
+    await checkUpdate();
+    return;
   }
   if (response?.signedOut || response?.signedIn === false) {
     showSignedOut(response.error || 'signed out');
