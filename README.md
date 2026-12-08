@@ -88,7 +88,7 @@ Unpacked extensions do not update by themselves, so from 1.1.0 the extension tel
 | :---: | :---: |
 | <img src="docs/images/popup-update.png" alt="The update screen with download and steps" width="240"> | <img src="docs/images/popup-update-required.png" alt="The screen that asks for an update before sending" width="240"> |
 
-**نزّل النسخة** (download the version) downloads the new zip at once. If that file is not published yet, it opens the releases page on GitHub instead. **إيه الجديد؟** (what's new) opens the [changelog](CHANGELOG.md) on GitHub:
+The **نزّل النسخة** button (download the version) downloads the new zip at once. If that file is not published yet, it opens the releases page on GitHub instead. The **إيه الجديد؟** link (what's new) opens the [changelog](CHANGELOG.md) on GitHub:
 
 <img src="docs/images/whats-new.png" alt="The changelog page on GitHub" width="480">
 
@@ -153,7 +153,7 @@ Switch off **الزرار على لينكدإن**. You can still send by pasting
 
 ### Support the site
 
-**ادعم الموقع** at the bottom of the popup opens [istqb.top/support](https://istqb.top/support) in a new tab. The same link follows the TG logo on the message after a post is sent for review. Giving is optional, and nothing in the extension depends on it.
+The **ادعم الموقع** card (support the site) at the bottom of the popup opens [istqb.top/support](https://istqb.top/support) in a new tab. The same link follows the TG logo on the message after a post is sent for review. Giving is optional, and nothing in the extension depends on it.
 
 ## Privacy
 
