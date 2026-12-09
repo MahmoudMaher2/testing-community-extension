@@ -2,6 +2,11 @@
 
 All notable changes to this extension are listed here.
 
+## [Unreleased]
+
+- Microsoft Edge Add-ons package: `scripts/package-store.sh` builds `dist/test-genius-extension-edge-v<version>.zip` with `manifest.json` at the zip root. The store build is named "Test Genius – Community Sender", hides the GitHub update chip and download link (the store updates the extension), and sends an out-of-date version to the store listing.
+- Privacy policy page (`docs/privacy.html`, Arabic and English) and the store listing material in `store/edge/`.
+
 ## [1.1.0] - 2026-12-08
 
 - A **ادعم الموقع** (support the site) card at the bottom of every popup screen. It opens the site's Support us page in a new tab.

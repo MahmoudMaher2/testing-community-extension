@@ -25,6 +25,9 @@ import {
   updateStatus,
   updateToast,
 } from './lib.js';
+import { CHANNEL, STORE_URL } from './channel.js';
+
+const releaseOptions = { channel: CHANNEL, storeUrl: STORE_URL };
 
 const CHECK_CONCURRENCY = 2;
 
@@ -141,7 +144,7 @@ async function signOut() {
 
 async function updateAnswer() {
   const status = await refreshUpdate();
-  return status.state === 'required' ? { ...status, toast: updateToast(status) } : status;
+  return status.state === 'required' ? { ...status, toast: updateToast(status, releaseOptions) } : status;
 }
 
 /**
@@ -160,15 +163,15 @@ async function runUpdateCheck(force) {
   let release = stored.release || null;
   if (force || !(Date.now() < stored.releaseNextCheck)) {
     const response = await apiFetch('/extension/version', { method: 'GET', timeout: 8000 });
-    const answer = readReleaseInfo(response.status, response.body);
+    const answer = readReleaseInfo(response.status, response.body, releaseOptions);
     // No answer keeps what was known: it neither blocks anyone nor unblocks them.
     release = answer || release;
-    const blocked = updateStatus(release, installedVersion()).state === 'required';
+    const blocked = updateStatus(release, installedVersion(), releaseOptions).state === 'required';
     let wait = answer ? UPDATE_EVERY : UPDATE_RETRY;
     if (blocked) wait = UPDATE_WHILE_BLOCKED;
     await chrome.storage.local.set({ release, releaseNextCheck: Date.now() + wait });
   }
-  const status = updateStatus(release, installedVersion());
+  const status = updateStatus(release, installedVersion(), releaseOptions);
   await showUpdate(status);
   return status;
 }
@@ -176,7 +179,7 @@ async function runUpdateCheck(force) {
 /** From what is stored, so sending never waits for the version request. */
 async function knownUpdate() {
   const { release } = await chrome.storage.local.get('release');
-  return updateStatus(release, installedVersion());
+  return updateStatus(release, installedVersion(), releaseOptions);
 }
 
 async function showUpdate(status) {
@@ -227,7 +230,7 @@ async function capturePost(post) {
   if (!session) return { ok: true, signedIn: false };
   const update = await knownUpdate();
   if (update.state === 'required') {
-    return { ok: false, signedIn: true, updateRequired: true, toast: updateToast(update) };
+    return { ok: false, signedIn: true, updateRequired: true, toast: updateToast(update, releaseOptions) };
   }
   const body = buildCaptureBody(post);
   if (!linkedInPostUrl(body.source_url)) return rejectedCapture('This does not look like a LinkedIn post.');
