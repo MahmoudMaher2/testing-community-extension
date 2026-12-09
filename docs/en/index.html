@@ -18,7 +18,6 @@
 <meta property="og:image" content="https://mahmoudmaher2.github.io/testing-community-extension/images/banner.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>document.documentElement.className += ' js';</script>
-<link rel="preload" href="../assets/fonts/Cairo-Black.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -42,7 +41,7 @@
 
     <div class="hero-grid" id="main">
       <div>
-        <h1 class="rise" style="--d:120ms">Found a useful testing post? Send it to the community in one press.</h1>
+        <h1 class="rise" style="--d:120ms">From LinkedIn<br>to <em>the community.</em><br>In one press.</h1>
         <p class="lede rise" style="--d:300ms">A Chrome extension for software testers. It adds a button under LinkedIn posts. One press puts the post in the review queue of the Test Genius community on istqb.top, and it appears there only after a reviewer approves it.</p>
         <div class="cta rise" style="--d:440ms">
           <a class="btn" href="https://github.com/MahmoudMaher2/testing-community-extension/releases/download/v1.1.0/test-genius-extension-v1.1.0.zip">Download the extension<small>Version 1.1.0, zip file, free</small></a>
@@ -51,20 +50,10 @@
         <p class="hero-note rise" style="--d:560ms">It is not in the Chrome Web Store yet, so you load it from the file. The steps below all come with pictures.</p>
       </div>
 
-      <div class="demo-wrap">
-        <div class="demo" role="group" aria-label="Example of a LinkedIn post">
-          <div class="post-head" aria-hidden="true"><span class="avatar"></span><span class="lines"><i></i><i></i></span></div>
-          <p class="post-text" lang="en">Sample post: boundary value analysis in three steps.</p>
-          <div class="post-bar">
-            <span aria-hidden="true">Like</span>
-            <span aria-hidden="true">Comment</span>
-            <span aria-hidden="true">Repost</span>
-            <span aria-hidden="true">Send</span>
-            <button class="tg tg-big call" id="demo-btn" type="button" data-s="send" data-labels="{&quot;send&quot;:&quot;Send to&quot;,&quot;sending&quot;:&quot;Send to&quot;,&quot;pending&quot;:&quot;Pending on&quot;,&quot;on&quot;:&quot;On&quot;,&quot;rejected&quot;:&quot;Rejected by&quot;}" data-texts="{&quot;send&quot;:&quot;&lt;b>Send to&lt;/b> This post has not been sent yet. Press the button to send it.&quot;,&quot;sending&quot;:&quot;Waiting for the site to answer…&quot;,&quot;pending&quot;:&quot;&lt;b>Pending on&lt;/b> The post was sent and is waiting for a reviewer. Press to continue.&quot;,&quot;on&quot;:&quot;&lt;b>On&lt;/b> The post is already in the community on the site. Press to continue.&quot;,&quot;rejected&quot;:&quot;&lt;b>Rejected by&lt;/b> The post was rejected as a copy of another one. Press to start over.&quot;}"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="24" height="15"></i></button>
-          </div>
-          <p class="demo-say" id="demo-say" aria-live="polite"><b>Send to</b> This post has not been sent yet. Press the button to send it.</p>
-        </div>
-        <p class="demo-hint">This is a drawing: press the button to see its states. It sends nothing.</p>
+      <div class="fan" aria-hidden="true">
+        <img class="f1" src="../images/popup-pending.png" alt="" width="640" height="1164">
+        <img class="f3" src="../images/popup-exists.png" alt="" width="640" height="1164">
+        <img class="f2" src="../images/popup-signed-in.png" alt="" width="640" height="1164">
       </div>
     </div>
   </div>
@@ -89,8 +78,27 @@
 
 <section class="light" id="states">
   <div class="wrap">
-    <h2 data-r>The button shows where a post stands</h2>
-    <p class="sub" data-r>It appears under a post in the feed, on a post's own page and in search results.</p>
+    <div class="try">
+      <div class="stack">
+        <h2 data-r>The button shows where a post stands</h2>
+        <p class="sub" data-r>It appears under a post in the feed, on a post's own page and in search results.</p>
+      </div>
+      <div class="demo-wrap">
+        <div class="demo" role="group" aria-label="Example of a LinkedIn post">
+          <div class="post-head" aria-hidden="true"><span class="avatar"></span><span class="lines"><i></i><i></i></span></div>
+          <p class="post-text" lang="en">Sample post: boundary value analysis in three steps.</p>
+          <div class="post-bar">
+            <span aria-hidden="true">Like</span>
+            <span aria-hidden="true">Comment</span>
+            <span aria-hidden="true">Repost</span>
+            <span aria-hidden="true">Send</span>
+            <button class="tg tg-big call" id="demo-btn" type="button" data-s="send" data-labels="{&quot;send&quot;:&quot;Send to&quot;,&quot;sending&quot;:&quot;Send to&quot;,&quot;pending&quot;:&quot;Pending on&quot;,&quot;on&quot;:&quot;On&quot;,&quot;rejected&quot;:&quot;Rejected by&quot;}" data-texts="{&quot;send&quot;:&quot;&lt;b>Send to&lt;/b> This post has not been sent yet. Press the button to send it.&quot;,&quot;sending&quot;:&quot;Waiting for the site to answer…&quot;,&quot;pending&quot;:&quot;&lt;b>Pending on&lt;/b> The post was sent and is waiting for a reviewer. Press to continue.&quot;,&quot;on&quot;:&quot;&lt;b>On&lt;/b> The post is already in the community on the site. Press to continue.&quot;,&quot;rejected&quot;:&quot;&lt;b>Rejected by&lt;/b> The post was rejected as a copy of another one. Press to start over.&quot;}"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="24" height="15"></i></button>
+          </div>
+          <p class="demo-say" id="demo-say" aria-live="polite"><b>Send to</b> This post has not been sent yet. Press the button to send it.</p>
+        </div>
+        <p class="demo-hint">This is a drawing: press the button to see its states. It sends nothing.</p>
+      </div>
+    </div>
     <div class="states">
       <div class="state" data-r><span class="tg" data-s="send"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>Not sent yet</b><br>Press it to send the post for review.</p></div>
       <div class="state" data-r><span class="tg" data-s="sending"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>Sending</b><br>Waiting for the site's answer.</p></div>
@@ -293,7 +301,7 @@
       <li><a href="https://github.com/MahmoudMaher2/testing-community-extension/blob/main/CHANGELOG.md">Changelog</a></li>
       <li><a href="https://github.com/MahmoudMaher2/testing-community-extension/issues">Report a problem</a></li>
     </ul>
-    <p class="fine">Not affiliated with or endorsed by LinkedIn. © 2026 Mahmoud Maher, all rights reserved: you may read the code and install the extension, but not redistribute it. The Cairo and Aref Ruqaa fonts are under the SIL Open Font License.</p>
+    <p class="fine">Not affiliated with or endorsed by LinkedIn. © 2026 Mahmoud Maher, all rights reserved: you may read the code and install the extension, but not redistribute it. The Tajawal font is under the SIL Open Font License.</p>
   </div>
 </footer>
 

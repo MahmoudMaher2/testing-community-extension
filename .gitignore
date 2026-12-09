@@ -7,3 +7,5 @@ dist/
 .env
 .env.*
 *.log
+# Thmanyah font files are licensed for the owner only and must not be redistributed (no public hosting).
+docs/assets/fonts/thmanyah/
