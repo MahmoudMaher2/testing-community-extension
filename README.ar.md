@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://github.com/MahmoudMaher2/testing-community-extension/releases/latest"><b>نزّل آخر إصدار</b></a>
+  &nbsp;|&nbsp; <a href="https://mahmoudmaher2.github.io/testing-community-extension/"><b>الموقع</b></a>
   &nbsp;|&nbsp; <a href="README.md"><b>English</b></a>
 </p>
 
