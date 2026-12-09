@@ -1,3 +1,4 @@
+import { CHANNEL, STORE_URL } from './channel.js';
 import { DEFAULT_API_BASE, canProxyAvatar, singlePostUrl, siteOriginFromApiBase, supportPageUrl } from './lib.js';
 import { CHIP_LABELS, SCREENS, loginProblem, outcomeFor, pageOptionVisible, updateNote } from './screens.js';
 
@@ -73,12 +74,12 @@ async function checkUpdate() {
   const answer = await chrome.runtime.sendMessage({ type: 'update' });
   if (!answer?.state || answer.state === 'none') return;
   update = answer;
-  $('#update-note').textContent = updateNote(update);
-  $('#update-get').href = update.downloadUrl;
-  $('#update-get').textContent = `نزّل النسخة ${update.latest}`;
+  $('#update-note').textContent = updateNote(update, CHANNEL);
+  $('#update-get').href = CHANNEL === 'store' ? STORE_URL : update.downloadUrl;
+  $('#update-get').textContent = CHANNEL === 'store' ? 'افتح صفحة الإضافة في المتجر' : `نزّل النسخة ${update.latest}`;
   $('#update-later').hidden = update.state === 'required';
-  $('#update-notes').hidden = !update.notesUrl;
-  if (update.notesUrl) $('#update-notes').href = update.notesUrl;
+  $('#update-notes').hidden = CHANNEL === 'store' || !update.notesUrl;
+  if (CHANNEL !== 'store' && update.notesUrl) $('#update-notes').href = update.notesUrl;
   // Redraws the current screen: it gains the chip, or gives way to the blocked screen.
   // Before the session is known there is nothing to redraw, and drawing the login form would flash it.
   if (drawn || update.state === 'required') show(document.body.dataset.screen);

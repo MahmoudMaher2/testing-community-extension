@@ -21,6 +21,7 @@ import {
   compareVersions,
   readReleaseInfo,
   updateStatus,
+  updateToast,
 } from '../extension/lib.js';
 
 const ORIGIN = 'https://istqb.top';
@@ -320,8 +321,83 @@ describe('which update the installed version needs', () => {
     [500, { latest: '1.2.0', download_url: 'https://example.test/get' }],
     [200, { latest: 'v2', download_url: 'https://example.test/get' }],
     [200, { latest: '1.2.0', download_url: 'javascript:alert(1)' }],
+    [200, { latest: '1.2.0' }],
     [200, null],
   ])('trusts nothing from %s %j', (status, body) => {
     expect(readReleaseInfo(status, body)).toBeNull();
+  });
+
+  it('keeps the github zip and the optional-update state when no channel is passed', () => {
+    const info = readReleaseInfo(200, {
+      latest: '1.2.0',
+      min_supported: '1.0.0',
+      download_url: 'https://example.test/get',
+      notes_url: 'https://example.test/notes',
+    });
+    expect(info).toEqual({
+      latest: '1.2.0',
+      minSupported: '1.0.0',
+      downloadUrl: 'https://example.test/get',
+      notesUrl: 'https://example.test/notes',
+    });
+    expect(updateStatus(info, '1.1.0')).toMatchObject({
+      state: 'available',
+      downloadUrl: 'https://example.test/get',
+      notesUrl: 'https://example.test/notes',
+    });
+    expect(updateToast(updateStatus(info, '1.0.0'))).toEqual({
+      kind: 'update',
+      message: 'Update the extension to keep sending.',
+      detail: 'حدّث إضافة Test Genius عشان تقدر تبعت',
+      href: 'https://example.test/get',
+      linkLabel: 'نزّل التحديث',
+    });
+  });
+});
+
+describe('the store build', () => {
+  const store = { channel: 'store', storeUrl: 'https://example.test/store' };
+  const body = {
+    latest: '1.3.0',
+    min_supported: '1.2.0',
+    download_url: 'https://github.example/get.zip',
+    notes_url: 'https://github.example/notes',
+  };
+
+  it('does not need a download url and does not keep the github zip', () => {
+    expect(readReleaseInfo(200, { latest: '1.2.0' }, store)).toMatchObject({ latest: '1.2.0', downloadUrl: store.storeUrl });
+    const info = readReleaseInfo(200, { ...body, download_url: 'javascript:alert(1)' }, store);
+    expect(info).toMatchObject({ latest: '1.3.0', minSupported: '1.2.0', downloadUrl: store.storeUrl });
+    expect(info.downloadUrl).not.toContain('github.example');
+    expect(readReleaseInfo(200, { latest: 'soon' }, store)).toBeNull();
+    expect(readReleaseInfo(500, body, store)).toBeNull();
+  });
+
+  it('ignores an optional update and points a required one at the store', () => {
+    const optional = readReleaseInfo(200, { ...body, latest: '1.2.0', min_supported: '1.0.0' }, store);
+    expect(updateStatus(optional, '1.1.0', store)).toEqual({ state: 'none', current: '1.1.0' });
+    // A minimum above the latest release is still a server mistake, so the store build blocks nobody.
+    const mistaken = readReleaseInfo(200, { ...body, latest: '1.2.0', min_supported: '9.0.0' }, store);
+    expect(updateStatus(mistaken, '1.1.0', store).state).toBe('none');
+
+    const forced = readReleaseInfo(200, body, store);
+    expect(updateStatus(forced, '1.1.0', store)).toEqual({
+      state: 'required',
+      current: '1.1.0',
+      latest: '1.3.0',
+      downloadUrl: 'https://example.test/store',
+      notesUrl: '',
+    });
+  });
+
+  it('tells the user to open the store', () => {
+    const status = updateStatus(readReleaseInfo(200, body, store), '1.1.0', store);
+    expect(updateToast(status, store)).toEqual({
+      kind: 'update',
+      message: 'Update the extension from the store to keep sending.',
+      detail: 'حدّث إضافة Test Genius من المتجر عشان تقدر تبعت',
+      href: 'https://example.test/store',
+      linkLabel: 'افتح المتجر',
+    });
   });
 });

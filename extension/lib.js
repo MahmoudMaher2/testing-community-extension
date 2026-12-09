@@ -45,11 +45,14 @@ export function compareVersions(a, b) {
   return 0;
 }
 
-/** The server's answer to "which release is current", or null when it cannot be trusted. */
-export function readReleaseInfo(status, body) {
+/**
+ * The server's answer to "which release is current", or null when it cannot be trusted.
+ * A store build ignores download_url: the store ships the update, so a missing zip must not drop the release.
+ */
+export function readReleaseInfo(status, body, { channel = 'github', storeUrl = '' } = {}) {
   if (status !== 200 || !versionParts(body?.latest)) return null;
-  const downloadUrl = avatarLink(body.download_url);
-  if (!downloadUrl) return null;
+  const downloadUrl = channel === 'store' ? storeUrl : avatarLink(body.download_url);
+  if (channel !== 'store' && !downloadUrl) return null;
   return {
     latest: body.latest,
     minSupported: versionParts(body.min_supported) ? body.min_supported : '',
@@ -61,18 +64,25 @@ export function readReleaseInfo(status, body) {
 /**
  * none, available, or required for the installed version.
  * A minimum above the latest release is a server mistake that would block everyone, so it blocks nobody.
+ * A store build ignores an optional update. The store delivers it, so the extension must not offer a download.
  */
-export function updateStatus(release, current) {
+export function updateStatus(release, current, { channel = 'github', storeUrl = '' } = {}) {
   const none = { state: 'none', current };
   if (!release || compareVersions(current, release.latest) >= 0) return none;
   const { latest, minSupported, downloadUrl, notesUrl } = release;
   const required = minSupported !== ''
     && compareVersions(current, minSupported) < 0
     && compareVersions(minSupported, latest) <= 0;
+  if (channel === 'store' && !required) return none;
+  if (channel === 'store') return { state: 'required', current, latest, downloadUrl: storeUrl, notesUrl: '' };
   return { state: required ? 'required' : 'available', current, latest, downloadUrl, notesUrl };
 }
 
-export function updateToast(status) {
+export function updateToast(status, { channel = 'github', storeUrl = '' } = {}) {
+  if (channel === 'store') {
+    return toast('update', 'Update the extension from the store to keep sending.', storeUrl, 'افتح المتجر',
+      'حدّث إضافة Test Genius من المتجر عشان تقدر تبعت');
+  }
   return toast('update', 'Update the extension to keep sending.', status.downloadUrl, 'نزّل التحديث',
     'حدّث إضافة Test Genius عشان تقدر تبعت');
 }

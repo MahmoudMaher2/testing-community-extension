@@ -49,8 +49,11 @@ function sentenceFor(key, toast) {
   return `اتبعت، بس ${toast.percent}% منه شبه بوست موجود.`;
 }
 
-/** The sentence above the update steps. */
-export function updateNote({ state, current, latest }) {
+/** The sentence above the update steps. The store build says to update there, not to download a zip. */
+export function updateNote({ state, current, latest }, channel = 'github') {
+  if (state === 'required' && channel === 'store') {
+    return `النسخة ${current} ما بقتش مدعومة. حدّث الإضافة من المتجر عشان تقدر تبعت.`;
+  }
   if (state === 'required') return `النسخة ${current} ما بقتش مدعومة. حدّث عشان تقدر تبعت.`;
   return `عندك ${current} والجديدة ${latest}.`;
 }

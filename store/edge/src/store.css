@@ -1,0 +1,20 @@
+@font-face { font-family: Cairo; font-weight: 400; src: url('../../../extension/fonts/Cairo-Regular.ttf'); }
+@font-face { font-family: Cairo; font-weight: 700; src: url('../../../extension/fonts/Cairo-Bold.ttf'); }
+@font-face { font-family: Cairo; font-weight: 900; src: url('../../../extension/fonts/Cairo-Black.ttf'); }
+* { box-sizing: border-box; margin: 0; }
+:root { --navy: #0f2947; --sky: #46c6e6; --mist: #e6f5fa; }
+html, body { overflow: hidden; }
+body { font: 700 28px/1.4 Cairo, sans-serif; color: var(--navy); background: linear-gradient(135deg, #e3f5fb, #f6fbfd 60%, #d6f0f8); -webkit-font-smoothing: antialiased; }
+.shot { width: 1280px; height: 800px; position: relative; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; padding: 0 80px; }
+.shot.flip { direction: rtl; }
+.copy { direction: ltr; }
+.copy h1 { font-weight: 900; font-size: 58px; line-height: 1.12; letter-spacing: -.5px; }
+.copy h1 em { font-style: normal; color: #1b7a96; }
+.copy p { margin-top: 20px; font-weight: 400; font-size: 26px; line-height: 1.5; color: #4d6378; }
+.copy .ar { direction: rtl; margin-top: 14px; font-weight: 700; font-size: 26px; color: #1b7a96; }
+.frame { border-radius: 22px; background: #fff; box-shadow: 0 40px 70px -34px rgba(15, 41, 71, .55), 0 0 0 1px #d5e3ec; overflow: hidden; }
+.frame img { display: block; width: 100%; height: auto; }
+.logo { position: absolute; top: 34px; left: 80px; display: flex; align-items: center; gap: 12px; font-weight: 900; font-size: 24px; }
+.logo span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #d5e3ec; }
+.logo img { width: 30px; }
+.blob { position: absolute; width: 700px; height: 700px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 198, 230, .35), transparent); top: -240px; right: -160px; }

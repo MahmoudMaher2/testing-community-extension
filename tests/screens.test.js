@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mapCaptureResponse, networkToast } from '../extension/lib.js';
-import { SCREENS, loginProblem, outcomeFor, pageOptionVisible } from '../extension/screens.js';
+import { SCREENS, loginProblem, outcomeFor, pageOptionVisible, updateNote } from '../extension/screens.js';
 
 const ORIGIN = 'https://istqb.top';
 const answer = (status, body) => outcomeFor({ toast: mapCaptureResponse(status, body, ORIGIN).toast });
@@ -37,6 +37,20 @@ describe('the popup screen for a pasted link', () => {
     expect(loginProblem('Invalid email or password.')).toBe('الإيميل أو الباسورد غلط.');
     expect(loginProblem('signed out')).toBe('خرجت من الحساب. ادخل تاني.');
     expect(loginProblem('')).toBe('');
+  });
+});
+
+describe('the update note', () => {
+  it('uses the store sentence only when the installed version is too old', () => {
+    expect(updateNote({ state: 'required', current: '1.0.0', latest: '1.2.0' }, 'store'))
+      .toBe('النسخة 1.0.0 ما بقتش مدعومة. حدّث الإضافة من المتجر عشان تقدر تبعت.');
+    expect(updateNote({ state: 'available', current: '1.0.0', latest: '1.2.0' }, 'store'))
+      .toBe('عندك 1.0.0 والجديدة 1.2.0.');
+  });
+
+  it('keeps the download wording on the github build', () => {
+    expect(updateNote({ state: 'required', current: '1.0.0', latest: '1.2.0' }))
+      .toBe('النسخة 1.0.0 ما بقتش مدعومة. حدّث عشان تقدر تبعت.');
   });
 });
 
