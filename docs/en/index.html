@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test Genius for LinkedIn: send testing posts to the community</title>
+<meta name="description" content="A Chrome extension for software testers: a button under LinkedIn posts that sends the post to the Test Genius community review queue on istqb.top. Free, and it only sends when you press it.">
+<meta name="theme-color" content="#0f2947">
+<link rel="canonical" href="https://mahmoudmaher2.github.io/testing-community-extension/en/">
+<link rel="alternate" hreflang="ar" href="https://mahmoudmaher2.github.io/testing-community-extension/">
+<link rel="alternate" hreflang="en" href="https://mahmoudmaher2.github.io/testing-community-extension/en/">
+<link rel="alternate" hreflang="x-default" href="https://mahmoudmaher2.github.io/testing-community-extension/">
+<link rel="icon" href="../assets/favicon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Test Genius for LinkedIn: send testing posts to the community">
+<meta property="og:description" content="A Chrome extension for software testers: a button under LinkedIn posts that sends the post to the Test Genius community review queue on istqb.top. Free, and it only sends when you press it.">
+<meta property="og:url" content="https://mahmoudmaher2.github.io/testing-community-extension/en/">
+<meta property="og:image" content="https://mahmoudmaher2.github.io/testing-community-extension/images/banner.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="../assets/fonts/Cairo-Black.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="./"><span><img src="../assets/mark.png" alt="" width="30" height="19"></span>Test Genius</a>
+      <nav class="nav" aria-label="What it is, The button, Screens, Install, Privacy, FAQ">
+        <a href="#what">What it is</a>
+        <a href="#states">The button</a>
+        <a href="#screens">Screens</a>
+        <a href="#install">Install</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/MahmoudMaher2/testing-community-extension">GitHub</a>
+      </nav>
+      <a class="lang" href="../" hreflang="ar" lang="ar">العربية</a>
+    </div>
+
+    <div class="hero-grid" id="main">
+      <div>
+        <h1>Saw a useful testing post? Send it to the community in one press.</h1>
+        <p class="lede">A Chrome extension for software testers. It adds a button under LinkedIn posts. One press puts the post in the review queue of the Test Genius community on istqb.top, and it appears there only after a reviewer approves it.</p>
+        <div class="cta">
+          <a class="btn" href="https://github.com/MahmoudMaher2/testing-community-extension/releases/download/v1.1.0/test-genius-extension-v1.1.0.zip">Download the extension<small>Version 1.1.0, zip file, free</small></a>
+          <a class="ghost" href="https://github.com/MahmoudMaher2/testing-community-extension">Code on GitHub</a>
+        </div>
+        <p class="hero-note">It is not in the Chrome Web Store yet, so you load it from the file. The steps below all have pictures.</p>
+      </div>
+
+      <div>
+        <div class="demo" role="group" aria-label="Example of a LinkedIn post">
+          <div class="post-head" aria-hidden="true"><span class="avatar"></span><span class="lines"><i></i><i></i></span></div>
+          <p class="post-text" lang="en">Sample post: boundary value analysis in three steps.</p>
+          <div class="post-bar">
+            <span aria-hidden="true">Like</span>
+            <span aria-hidden="true">Comment</span>
+            <span aria-hidden="true">Repost</span>
+            <span aria-hidden="true">Send</span>
+            <button class="tg tg-big" id="demo-btn" type="button" data-s="send" data-labels="{&quot;send&quot;:&quot;Send to&quot;,&quot;sending&quot;:&quot;Send to&quot;,&quot;pending&quot;:&quot;Pending on&quot;,&quot;on&quot;:&quot;On&quot;,&quot;rejected&quot;:&quot;Rejected by&quot;}" data-texts="{&quot;send&quot;:&quot;&lt;b>Send to&lt;/b> The post has not been sent yet. Press it.&quot;,&quot;sending&quot;:&quot;Waiting for the site to answer…&quot;,&quot;pending&quot;:&quot;&lt;b>Pending on&lt;/b> The post was sent and waits for a reviewer. Press again.&quot;,&quot;on&quot;:&quot;&lt;b>On&lt;/b> The post is already in the community on the site. Press again.&quot;,&quot;rejected&quot;:&quot;&lt;b>Rejected by&lt;/b> The post was rejected as a copy of another one. Press again to start over.&quot;}"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="24" height="15"></i></button>
+          </div>
+          <p class="demo-say" id="demo-say" aria-live="polite"><b>Send to</b> The post has not been sent yet. Press it.</p>
+        </div>
+        <p class="demo-hint">This is a drawing: press the button to see its states. It sends nothing.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="white" id="what">
+  <div class="wrap what">
+    <div class="stack">
+      <h2>Instead of saving a link and forgetting it, send the post from where you found it</h2>
+      <p class="sub">If you follow testers on LinkedIn you have met a post worth keeping. The extension puts it in front of the Test Genius community, where others can learn from it.</p>
+    </div>
+    <ul>
+      <li><b>For testers who read LinkedIn</b><span>People who practise ISTQB questions or look for real testing examples, and want to add what they find to the community.</span></li>
+      <li><b>Every post is reviewed before it appears</b><span>The post goes to the review queue and shows on the site only after a reviewer approves it.</span></li>
+      <li><b>You see where a post stands</b><span>The button tells you: not sent, waiting for review, already on the site, or rejected as a copy.</span></li>
+      <li><b>You can send without the button</b><span>Paste a post link into the popup. If you do not want the button under posts, one switch removes it and leaves LinkedIn untouched.</span></li>
+      <li><b>Readable code, no build step</b><span>The code you read is the code that runs. Nothing is compiled or hidden.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="light" id="states">
+  <div class="wrap">
+    <h2>The button shows where a post stands</h2>
+    <p class="sub">It appears under a post in the feed, on a post's own page and in search results.</p>
+    <div class="states">
+      <div class="state"><span class="tg" data-s="send"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>Not sent yet</b><br>Press it to send the post for review.</p></div>
+      <div class="state"><span class="tg" data-s="sending"><span>Send to</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>Sending</b><br>Waiting for the site's answer.</p></div>
+      <div class="state"><span class="tg" data-s="pending"><span>Pending on</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>Waiting for review</b><br>The post was sent and is not reviewed yet.</p></div>
+      <div class="state"><span class="tg" data-s="on"><span>On</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>In the community</b><br>The post is already on the site.</p></div>
+      <div class="state"><span class="tg" data-s="rejected"><span>Rejected by</span><i><img src="../assets/mark.png" alt="" width="19" height="12"></i></span><p><b>Rejected</b><br>A copy of another post.</p></div>
+    </div>
+    <p class="note">On much of LinkedIn a post's link is only known after you click, so the button starts as <b>Send to</b> even for a post that was sent before. Press it and you are told. To get the link, the extension opens the post's ⋯ menu and closes it again. In search results it presses <b>Copy link to post</b>, which <b>replaces what is in your clipboard</b>.</p>
+  </div>
+</section>
+
+<section class="white" id="screens">
+  <div class="wrap">
+    <h2>The popup and the on-page messages</h2>
+    <p class="sub">These are pictures of the extension itself. The content shown is sample content, not real LinkedIn posts. The popup is in Arabic.</p>
+    <div class="shots" role="region" aria-label="Popup screens, scroll sideways" tabindex="0">
+      <figure><div class="frame"><img src="../images/popup-signed-out.png" alt="Sign in" loading="lazy" width="640" height="1164"></div><figcaption><b>Sign in</b>With the email and password of your Test Genius account.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-signed-in.png" alt="Ready to send" loading="lazy" width="640" height="1164"></div><figcaption><b>Ready to send</b>Paste a post link, or switch the button off.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-sent.png" alt="Sent for review" loading="lazy" width="640" height="1164"></div><figcaption><b>Sent for review</b>The post is in the queue.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-exists.png" alt="Already there" loading="lazy" width="640" height="1164"></div><figcaption><b>Already there</b>With a link to the post on the site.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-pending.png" alt="Waiting for review" loading="lazy" width="640" height="1164"></div><figcaption><b>Waiting for review</b>Sent before, not reviewed yet.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-rejected.png" alt="Rejected as a copy" loading="lazy" width="640" height="1164"></div><figcaption><b>Rejected as a copy</b>Nearly the same as an existing post.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-error.png" alt="Not sent" loading="lazy" width="640" height="1164"></div><figcaption><b>Not sent</b>It tells you why and what to do.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-rules.png" alt="Sending rules" loading="lazy" width="640" height="1164"></div><figcaption><b>Sending rules</b>What to know before you send.</figcaption></figure>
+      <figure><div class="frame"><img src="../images/popup-button-off.png" alt="Button off" loading="lazy" width="640" height="1164"></div><figcaption><b>Button off</b>LinkedIn stays as it is; you send by link.</figcaption></figure>
+    </div>
+    <div class="wide">
+      <div class="stack"><h3>And a message at the top of the page after each send</h3><p class="sub" style="margin:0">After you press the button, a message in Arabic says what happened. There are nine: sent for review; sent but similar to an existing post; already on the site; waiting for review; rejected as a copy; you were signed out; too many attempts; the site cannot be reached; and the post's link could not be read.</p></div>
+      <div class="frame"><img src="../images/linkedin-messages.png" alt="The nine on-page messages shown over a LinkedIn page" loading="lazy" ></div>
+    </div>
+  </div>
+</section>
+
+<section class="light" id="extras">
+  <div class="wrap two">
+    <div class="stack">
+      <h2>Support the site</h2>
+      <div class="frame crop" style="max-width:320px"><img src="../images/popup-signed-in.png" alt="The support card at the bottom of the popup" loading="lazy" ></div>
+      <p>The <b>ادعم الموقع</b> (support the site) card at the bottom of every popup screen opens the Support page on istqb.top. The same link follows the TG logo on the message after a post is sent. The site is free and has no ads. Giving is optional, and nothing in the extension depends on it.</p>
+      <a class="link-btn" href="https://istqb.top/support">Support page</a>
+    </div>
+    <div class="stack">
+      <h2>It tells you when there is a new version</h2>
+      <p>An extension loaded by hand never updates by itself, so this one tells you. It asks istqb.top at most once a day. When a newer version exists the toolbar icon shows ↑ and the popup says <b>فيه تحديث جديد</b> (new update). If your version is older than the supported minimum, the icon shows !, the button on LinkedIn reads <b>Update</b>, and you update before you can send.</p>
+      <div class="updates">
+        <figure><div class="frame"><img src="../images/popup-update-chip.png" alt="New update chip" loading="lazy" ></div><figcaption>New update chip</figcaption></figure>
+        <figure><div class="frame"><img src="../images/popup-update.png" alt="The update screen" loading="lazy" ></div><figcaption>The update screen</figcaption></figure>
+        <figure><div class="frame"><img src="../images/popup-update-required.png" alt="Update required" loading="lazy" ></div><figcaption>Update required</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="white" id="privacy">
+  <div class="wrap">
+    <h2>It only sends when you press</h2>
+    <p class="sub">The extension talks to <code>istqb.top</code> only. Its permissions are <code>storage</code> and access to <code>www.linkedin.com</code> and <code>istqb.top</code>, and nothing else.</p>
+    <ul class="promises">
+      <li><b>No scraping</b><span>The extension does not browse, crawl or collect posts on its own. It works on the LinkedIn page you have open, and sends a post's content only when you press the button.</span></li>
+      <li><b>The password is never stored</b><span>What is kept on your computer is a token limited to the extension (not your website session), your name and photo link, the removal key and the button switch.</span></li>
+      <li><b>A normal account: the link only</b><span>The site stores only the link of what you send, not the text, author or images. For editors and admins, who may publish community posts, the button also stores that content for review.</span></li>
+      <li><b>Signed out, no button</b><span>While you are signed out, LinkedIn posts show no button and the popup hides its switch. They return when you sign in.</span></li>
+    </ul>
+    <div class="table-wrap" role="region" aria-label="What is sent, and when" tabindex="0">
+      <table>
+        <caption class="sr">What is sent, and when</caption>
+        <thead><tr><th scope="col">When</th><th scope="col">What goes to Test Genius</th></tr></thead>
+        <tbody>
+          <tr><td>You sign in</td><td>Email, password and a device name such as "Chrome on macOS"</td></tr>
+          <tr><td>You press the button on a post</td><td>The post's link, and what the page shows of that post: text, author name, headline, profile link and photo link, image links, date</td></tr>
+          <tr><td>You paste a link in the popup</td><td>The link only</td></tr>
+          <tr><td>A page shows a post whose link is already in its markup, while you are signed in and the button is on</td><td>That link, to ask whether it is already on the site</td></tr>
+          <tr><td>You remove the extension</td><td>A random key that revokes its token</td></tr>
+          <tr><td>At most once a day, to look for a new version</td><td>A request with no account or token; the server sees what any web request shows, such as your IP address</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="dark" id="install">
+  <div class="wrap">
+    <h2>Install, step by step</h2>
+    <p class="sub">You need Google Chrome on a computer. The extension is not in the Chrome Web Store yet, so you load it from the file.</p>
+    <ol class="steps">
+        <li>
+          <h3>Download and unzip</h3>
+          <p>Press the download button and get <code>test-genius-extension-v1.1.0.zip</code> (not "Source code"), then unzip it. You get a folder named <code>test-genius-extension</code>. Keep it somewhere permanent: Chrome runs the extension from it, so moving or deleting it removes the extension.</p>
+          <a class="btn" href="https://github.com/MahmoudMaher2/testing-community-extension/releases/download/v1.1.0/test-genius-extension-v1.1.0.zip" style="margin-block-start:20px;align-self:start;width:fit-content">Download the extension<small>Version 1.1.0, zip file, free</small></a>
+          
+          
+        </li>
+        <li>
+          <h3>Open the extensions page and turn on Developer mode</h3>
+          <p>Type <code>chrome://extensions</code> in the address bar, then switch on <b>Developer mode</b> at the top right.</p>
+          
+          <div class="frame"><img src="../images/step-2-developer-mode.png" alt="The Developer mode switch on chrome://extensions" loading="lazy" ></div>
+          
+        </li>
+        <li>
+          <h3>Click Load unpacked and pick the folder</h3>
+          <p>Click <b>Load unpacked</b>, then choose the <code>test-genius-extension</code> folder, the one with <code>manifest.json</code> directly inside it.</p>
+          
+          <div class="frame"><img src="../images/step-3-load-unpacked.png" alt="The Load unpacked button" loading="lazy" ></div>
+          <div class="frame"><img src="../images/step-3-pick-folder.png" alt="Drawing of the folder picker with test-genius-extension selected" loading="lazy" ></div>
+        </li>
+        <li>
+          <h3>Pin it to the toolbar</h3>
+          <p>Click the Extensions icon (the puzzle piece), then the pin next to Test Genius, so the icon stays in view.</p>
+          
+          <div class="frame narrow"><img src="../images/step-5-pin.png" alt="Drawing of the Extensions menu: the puzzle icon, then the pin" loading="lazy" ></div>
+          
+        </li>
+        <li>
+          <h3>Sign in</h3>
+          <p>Click the TG icon and sign in with the email and password of your <a href="https://istqb.top">Test Genius</a> account. Refresh any LinkedIn tab that was open before you installed. You stay signed in until you press <b>تسجيل خروج</b> (sign out), remove the extension, change your password, or the session is revoked from your <a href="https://istqb.top/profile">profile</a>.</p>
+          
+          <div class="frame narrow"><img src="../images/popup-signed-out.png" alt="The sign-in screen" loading="lazy" ></div>
+          
+        </li>
+    </ol>
+    <div class="update-steps">
+      <h3>Update to a new version</h3>
+      <p style="margin-block-start:8px">Download the new zip and unzip it, then:</p>
+      <ol class="mini"><li><span>Unzip it over the same <code>test-genius-extension</code> folder.</span></li><li><span>Press the reload arrow on the extension's card in <code>chrome://extensions</code>, then refresh open LinkedIn tabs.</span></li></ol>
+      <p style="margin-block-start:14px;font-size:16px">Versions before 1.1.0 cannot tell you: update them once by hand. You can also use Watch, Custom, Releases on the <a href="https://github.com/MahmoudMaher2/testing-community-extension">GitHub page</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="white" id="faq">
+  <div class="wrap">
+    <h2>Questions and fixes</h2>
+    <div style="margin-block-start:32px">
+      <details><summary>Is it free?</summary><p>Yes.</p></details>
+      <details><summary>Does my post appear immediately?</summary><p>No. Every post is reviewed first.</p></details>
+      <details><summary>I joined Test Genius with Google. Which password?</summary><p>The one the site asked you to set when you registered.</p></details>
+      <details><summary>Can I send the same post twice?</summary><p>No. You are told it is already there or waiting.</p></details>
+      <details><summary>Why does Chrome warn me about developer mode extensions?</summary><p>Chrome shows this for any extension loaded outside the Web Store.</p></details>
+      <details><summary>Does it work in Edge or Brave?</summary><p>It is built for Chrome and has not been tested in other browsers.</p></details>
+      <details><summary>Is it made by LinkedIn?</summary><p>No. It is not affiliated with or endorsed by LinkedIn.</p></details>
+    </div>
+    <h3 class="faq-h">If something goes wrong</h3>
+    <div style="margin-block-start:16px">
+      <details><summary>"Manifest file is missing or unreadable"</summary><p>You picked the wrong folder. Pick the one with <code>manifest.json</code> directly inside it.</p></details>
+      <details><summary>No button on LinkedIn</summary><p>Refresh the tab, check the popup switch is on, that you are on <code>www.linkedin.com</code>, and that you are signed in.</p></details>
+      <details><summary>The button disappeared after a LinkedIn redesign</summary><p>Send by pasting the link in the popup, and <a href="https://github.com/MahmoudMaher2/testing-community-extension/issues">open an issue</a> on GitHub.</p></details>
+      <details><summary>"The post's link could not be read"</summary><p>Use ⋯ then <b>Copy link to post</b> and paste it in the popup.</p></details>
+      <details><summary>Signed out unexpectedly</summary><p>Sign in again. A password change or a revoked session does this.</p></details>
+      <details><summary>"Too many attempts"</summary><p>Wait a minute.</p></details>
+      <details><summary>"Cannot reach the site"</summary><p>Check your connection and that istqb.top opens.</p></details>
+      <details><summary>The extension vanished from Chrome</summary><p>The folder was moved or deleted. Unzip again and load it.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <a class="brand" href="./"><span><img src="../assets/mark.png" alt="" width="30" height="19"></span>Test Genius</a>
+      <p>A Chrome extension from the Test Genius community on istqb.top, a free ISTQB practice site.</p>
+    </div>
+    <ul>
+      <li><a href="https://istqb.top">Test Genius site</a></li>
+      <li><a href="https://istqb.top/support">Support the site</a></li>
+      <li><a href="https://github.com/MahmoudMaher2/testing-community-extension">Code on GitHub</a></li>
+      <li><a href="https://github.com/MahmoudMaher2/testing-community-extension/releases">All releases</a></li>
+      <li><a href="https://github.com/MahmoudMaher2/testing-community-extension/blob/main/CHANGELOG.md">Changelog</a></li>
+      <li><a href="https://github.com/MahmoudMaher2/testing-community-extension/issues">Report a problem</a></li>
+    </ul>
+    <p class="fine">Not affiliated with or endorsed by LinkedIn. © 2026 Mahmoud Maher, all rights reserved: you may read the code and install the extension, but not redistribute it. The Cairo font is under the SIL Open Font License.</p>
+  </div>
+</footer>
+
+<script src="../assets/site.js" defer></script>
+</body>
+</html>
