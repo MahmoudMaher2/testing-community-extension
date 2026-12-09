@@ -206,7 +206,7 @@ Sending needs a sign-in. While you are signed out, LinkedIn posts show no button
 
 **Why does Chrome warn me about developer mode extensions?** Chrome shows this for any extension loaded outside the Web Store.
 
-**Does it work in Edge or Brave?** It is built for Chrome and has not been tested in other browsers.
+**Does it work in Edge or Brave?** Yes. It works in Chrome, Edge and Brave, and has been tested in all three.
 
 **Is it made by LinkedIn?** No. It is not affiliated with or endorsed by LinkedIn.
 
