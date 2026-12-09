@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/MahmoudMaher2/testing-community-extension/releases/latest"><b>Download the latest release</b></a>
+  &nbsp;|&nbsp; <a href="https://mahmoudmaher2.github.io/testing-community-extension/"><b>Website</b></a>
   &nbsp;|&nbsp; <a href="README.ar.md"><b>اقرأ بالعربي</b></a>
 </p>
 
